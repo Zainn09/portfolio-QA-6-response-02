@@ -1,5 +1,5 @@
 import type { BlogArticle } from "@/data/articles";
-import { getAllArticles, searchArticles } from "@/data/articles";
+import { getAllArticles } from "@/data/articles";
 import { techOutlookArticles } from "@/data/tech-outlook-articles";
 import { staticBlogPosts } from "@/data/blogs";
 import { editorialArticles } from "@/data/editorial-articles";
@@ -41,28 +41,38 @@ export const allBlogArticles = (): BlogArticle[] =>
   );
 
 /**
- * The articles a /blogs/category/<slug> hub lists.
- * Established hubs (categories present in the generated matrix) keep slicing
- * the matrix, exactly as before. Hand-written clusters introduce new
- * categories that do not exist in the matrix; their hub aggregates every
- * git-served source for that category instead.
+ * The blogs currently published on the site: the 10-article Technology
+ * series (NVIDIA 2026, the Microsoft Outlook transition, Copilot in Outlook,
+ * enterprise email security, passkeys). Everything else in the git data —
+ * the generated article matrix, the legacy posts and the older editorial
+ * series — is unpublished: not listed on /blogs, not linked, not in the
+ * sitemap or feed, and its detail routes 404.
+ *
+ * Publication is by date order (newest first) so the feed, index and
+ * "latest posts" surfaces all read from the same source of truth.
  */
-export const getCategoryArticles = (name: string): BlogArticle[] => {
-  const matrix = getAllArticles().filter((a) => a.category === name);
-  if (matrix.length > 0) return matrix;
-  return allBlogArticles().filter((a) => a.category === name);
-};
+export const publishedBlogArticles = (): BlogArticle[] =>
+  [...techOutlookArticles].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 
-/** Search across the generated matrix, the legacy posts, the editorial series and the technology cluster. */
+/**
+ * The articles a /blogs/category/<slug> hub lists. Only published blogs are
+ * ever listed; a category with no published articles renders an empty hub
+ * (the retired six categories 404 upstream because they are no longer in
+ * ARTICLE_CATEGORIES).
+ */
+export const getCategoryArticles = (name: string): BlogArticle[] =>
+  publishedBlogArticles().filter((a) => a.category === name);
+
+/** Search across the published blogs only (the Technology series). */
 export const searchAllArticles = (q: string): BlogArticle[] => {
   const needle = q.trim().toLowerCase();
   if (!needle) return [];
-  const otherHits = [...legacyArticles, ...editorialArticles, ...techOutlookArticles].filter(
+  return publishedBlogArticles().filter(
     (a) =>
       a.title.toLowerCase().includes(needle) ||
       a.excerpt.toLowerCase().includes(needle) ||
       a.category.toLowerCase().includes(needle) ||
-      a.tags.some((t) => t.toLowerCase().includes(needle))
+      a.tags.some((t) => t.toLowerCase().includes(needle)) ||
+      a.body.some((b) => "text" in b && b.text.toLowerCase().includes(needle))
   );
-  return [...searchArticles(q), ...otherHits].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
 };

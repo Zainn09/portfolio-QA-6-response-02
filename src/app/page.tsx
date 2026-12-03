@@ -13,13 +13,13 @@ import { ScrollToTopOnLoad } from "@/components/scroll/ScrollToTopOnLoad";
 import { SITE_HOME } from "@/lib/site";
 
 export const metadata: Metadata = {
-  title: "QA Specialist — Shopify & Shopify Plus Quality Assurance",
+  title: "ABDULREHMAN — Shopify QA Specialist & Enterprise Tech Blog",
   description:
-    "Premium QA for Shopify and Shopify Plus stores. I find what your store gets wrong before your customers do — 100+ stores tested, 20 Shopify Plus projects.",
+    "Premium QA for Shopify and Shopify Plus stores — 100+ tested — plus enterprise tech analysis: NVIDIA 2026, the Outlook transition, Copilot, email security.",
   // No `alternates.canonical` here on purpose — the canonical for this page is
   // rendered explicitly in the markup below. See the comment on <link> there.
   openGraph: {
-    title: "QA Specialist — Shopify & Shopify Plus Quality Assurance",
+    title: "ABDULREHMAN — Shopify QA Specialist & Enterprise Tech Blog",
     description:
       "Premium QA for Shopify and Shopify Plus stores. 100+ stores tested, 20 Shopify Plus projects.",
     url: "/",

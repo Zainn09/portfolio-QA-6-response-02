@@ -7,7 +7,6 @@ import { categoryFromSlug, categorySlug, CLUSTER_COPY } from "@/components/blog/
 import { IndexCard, Pagination, PAGE_SIZE } from "@/components/blog/BlogIndex";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
-import { getPublishedDbPosts, dbPostToArticle } from "@/lib/blog-html";
 
 interface Props {
   params: Promise<{ category: string }>;
@@ -43,14 +42,9 @@ export default async function CategoryPage({ params }: Props) {
   const name = categoryFromSlug(category);
   if (!name) notFound();
 
-  let list = getCategoryArticles(name);
-  // Merge the posts written in the /admin editor for this topic (git wins on
-  // slug collisions).
-  const dbArticles = (await getPublishedDbPosts()).map(dbPostToArticle);
-  const dbHits = dbArticles.filter(
-    (x) => x.category.toLowerCase() === name.toLowerCase() && !list.some((z) => z.slug === x.slug),
-  );
-  list = [...list, ...dbHits].sort((x, y) => Date.parse(y.publishedAt) - Date.parse(x.publishedAt));
+  // Published blogs only — the hub is the single crawlable view of the
+  // cluster, and it must never list unpublished slugs.
+  const list = getCategoryArticles(name);
   const totalPages = Math.max(1, Math.ceil(list.length / PAGE_SIZE));
   const pageItems = list.slice(0, PAGE_SIZE);
   const others = ARTICLE_CATEGORIES.filter((c) => c !== name);

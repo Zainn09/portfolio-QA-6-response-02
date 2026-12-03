@@ -1,16 +1,15 @@
-import { allBlogArticles } from "@/data/legacy-articles";
+import { publishedBlogArticles } from "@/data/legacy-articles";
 import { SITE_URL, SITE_NAME } from "@/lib/site";
-import { getPublishedDbPosts, dbPostToArticle } from "@/lib/blog-html";
 
 /**
  * RSS 2.0 feed for the blog — /feed.xml
  *
  * Discovery layer for crawlers, aggregators, feed readers and AI answer
- * engines. Serves the git-served articles plus the posts written in the
- * /admin editor (Postgres), newest first.
+ * engines. Serves the published blogs (the Technology series), newest first.
+ * Unpublished articles and /admin-editor posts are deliberately absent.
  */
 
-const FEED_LIMIT = 50;
+const FEED_LIMIT = 20;
 
 const escapeXml = (value: string): string =>
   value
@@ -21,11 +20,7 @@ const escapeXml = (value: string): string =>
     .replace(/'/g, "&apos;");
 
 export async function GET(): Promise<Response> {
-  const dbPosts = (await getPublishedDbPosts()).map(dbPostToArticle);
-  const seen = new Set(allBlogArticles().map((a) => a.slug));
-  const posts = [...allBlogArticles(), ...dbPosts.filter((a) => !seen.has(a.slug))]
-    .sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt))
-    .slice(0, FEED_LIMIT);
+  const posts = publishedBlogArticles().slice(0, FEED_LIMIT);
   const lastBuild = posts.length ? new Date(posts[0].publishedAt).toUTCString() : new Date().toUTCString();
 
   const items = posts
@@ -46,9 +41,9 @@ export async function GET(): Promise<Response> {
   const xml = `<?xml version="1.0" encoding="UTF-8"?>
 <rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
   <channel>
-    <title>${escapeXml(SITE_NAME)} — Shopify QA Blog</title>
+    <title>${escapeXml(SITE_NAME)} — Technology & QA Blog</title>
     <link>${SITE_URL}/blogs</link>
-    <description>Shopify QA case studies, conversion teardowns and testing guides from 100+ audited storefronts.</description>
+    <description>Enterprise technology through a quality-assurance lens: NVIDIA's 2026 silicon cycle, the Microsoft Outlook transition, Copilot in Outlook, enterprise email security and passkeys.</description>
     <language>en</language>
     <lastBuildDate>${lastBuild}</lastBuildDate>
     <atom:link href="${SITE_URL}/feed.xml" rel="self" type="application/rss+xml" />

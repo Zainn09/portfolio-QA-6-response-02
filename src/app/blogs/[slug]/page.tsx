@@ -1,13 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { articles, getArticleBySlug, getRelatedArticles, PREV_NEXT, stubOf, ARTICLE_TYPE_LABEL, type BlogArticle, type ArticleBlock } from "@/data/articles";
-import { legacyArticles } from "@/data/legacy-articles";
-import { editorialArticles } from "@/data/editorial-articles";
-import { techOutlookArticles } from "@/data/tech-outlook-articles";
+import { getRelatedArticles, PREV_NEXT, stubOf, type BlogArticle, type ArticleBlock } from "@/data/articles";
+import { publishedBlogArticles } from "@/data/legacy-articles";
 import { Toc } from "@/components/blog/Toc";
-import { KeywordVisual } from "@/components/blog/BlogIndex";
-import { staticBlogPosts } from "@/data/blogs";
 import { SITE_URL } from "@/lib/site";
 import { getPublishedDbPostBySlug, dbPostToArticle, sanitizeBlogHtml, type DbBlogPost } from "@/lib/blog-html";
 import type { ReactNode } from "react";
@@ -17,21 +13,13 @@ interface Props {
 }
 
 function resolveArticle(slug: string): BlogArticle | undefined {
-  return (
-    getArticleBySlug(slug) ??
-    legacyArticles.find((a) => a.slug === slug) ??
-    editorialArticles.find((a) => a.slug === slug) ??
-    techOutlookArticles.find((a) => a.slug === slug)
-  );
+  // Only published blogs resolve here; the generated matrix, legacy posts and
+  // the retired editorial series 404 on direct access.
+  return publishedBlogArticles().find((a) => a.slug === slug);
 }
 
 export function generateStaticParams() {
-  return [
-    ...articles.map((a) => ({ slug: a.slug })),
-    ...legacyArticles.map((a) => ({ slug: a.slug })),
-    ...editorialArticles.map((a) => ({ slug: a.slug })),
-    ...techOutlookArticles.map((a) => ({ slug: a.slug })),
-  ];
+  return publishedBlogArticles().map((a) => ({ slug: a.slug }));
 }
 
 // Slugs not in generateStaticParams fall through to a runtime render, which
@@ -102,11 +90,7 @@ function Inline({ text }: { text: string }) {
 const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-const TYPE_STYLE: Record<string, { kickerBg: string; kickerColor: string }> = {
-  insight: { kickerBg: "var(--accent)", kickerColor: "#000" },
-  guide: { kickerBg: "var(--text-primary)", kickerColor: "var(--bg-primary)" },
-  "case-study": { kickerBg: "var(--critical)", kickerColor: "#fff" },
-};
+
 
 /* ---------- block renderer ---------- */
 function Blocks({ body }: { body: ArticleBlock[] }) {
@@ -227,18 +211,10 @@ function Blocks({ body }: { body: ArticleBlock[] }) {
 
 /* ---------- card used by Related Articles ---------- */
 function ArticleCard({ stub }: { stub: ReturnType<typeof stubOf> }) {
-  const ts = TYPE_STYLE[stub.articleType] ?? TYPE_STYLE.insight;
   return (
     <Link href={`/blogs/${stub.slug}`} className="article-card" style={{ display: "flex", flexDirection: "column", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", overflow: "hidden", backgroundColor: "var(--bg-surface)", transition: "border-color 180ms ease" }}>
-      {stub.heroImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={stub.heroImage} alt={stub.heroAlt} loading="lazy" decoding="async" style={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", objectPosition: "top", display: "block" }} />
-      ) : (
-        <KeywordVisual a={stub} />
-      )}
-      <div style={{ padding: "1.25rem", display: "flex", flexDirection: "column", gap: "0.625rem", flex: 1 }}>
+      <div style={{ padding: "1.5rem 1.25rem 1.25rem", display: "flex", flexDirection: "column", gap: "0.625rem", flex: 1 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5rem", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, backgroundColor: ts.kickerBg, color: ts.kickerColor, padding: "0.1875rem 0.5rem", borderRadius: "3px" }}>{ARTICLE_TYPE_LABEL[stub.articleType]}</span>
           <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5625rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-tertiary)" }}>{stub.category}</span>
         </div>
         <p style={{ fontSize: "1.0625rem", fontWeight: 700, lineHeight: 1.4, color: "var(--text-primary)", margin: 0 }}>{stub.title}</p>
@@ -280,8 +256,6 @@ function DbPostPage({ post }: { post: DbBlogPost }) {
       { "@type": "ListItem", position: 3, name: art.title, item: articleUrl },
     ],
   };
-  const ts = TYPE_STYLE[art.articleType] ?? TYPE_STYLE.insight;
-
   return (
     <article style={{ paddingTop: "calc(var(--nav-height) + 2.5rem)" }}>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
@@ -292,7 +266,6 @@ function DbPostPage({ post }: { post: DbBlogPost }) {
           <img src={art.heroImage} alt={art.heroAlt} loading="eager" decoding="async" style={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", objectPosition: "top", display: "block", borderRadius: "var(--radius-lg)", border: "1px solid var(--border)", marginBottom: "2.25rem" }} />
         ) : null}
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap", marginBottom: "1rem" }}>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5rem", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, backgroundColor: ts.kickerBg, color: ts.kickerColor, padding: "0.1875rem 0.5rem", borderRadius: "3px" }}>{ARTICLE_TYPE_LABEL[art.articleType]}</span>
           <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5625rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-tertiary)" }}>{art.category}</span>
         </div>
         <h1 style={{ fontSize: "clamp(1.9rem, 4.5vw, 3rem)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.15, color: "var(--text-primary)", margin: "0 0 1.25rem" }}>{art.title}</h1>
@@ -321,17 +294,12 @@ export default async function ArticlePage({ params }: Props) {
     return <DbPostPage post={dbPost} />;
   }
 
-  // The hand-written Technology cluster pools every git-served article so the
-  // series ranks against its own siblings; the rest of the site keeps the
-  // original generated-matrix pool, byte for byte.
-  const relatedPool = techOutlookArticles.some((x) => x.slug === a.slug)
-    ? [...articles, ...legacyArticles, ...editorialArticles, ...techOutlookArticles]
-    : undefined;
-  const related = getRelatedArticles(a, 4, relatedPool);
+  // Related posts are always published siblings, so the related grid can
+  // never link to an unpublished slug.
+  const related = getRelatedArticles(a, 4, publishedBlogArticles());
   const { prev, next } = PREV_NEXT(a.slug);
   const toc = a.body.map((b, i) => ({ text: b.type === "h2" && "text" in b ? b.text : "", i })).filter((x) => x.text);
   const showToc = toc.length >= 4;
-  const ts = TYPE_STYLE[a.articleType] ?? TYPE_STYLE.insight;
   const articleUrl = `${SITE_URL}/blogs/${a.slug}`;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -394,13 +362,12 @@ export default async function ArticlePage({ params }: Props) {
       {/* Header */}
       <header className="container" style={{ maxWidth: "56rem", marginBottom: "2rem" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", flexWrap: "wrap", marginBottom: "1.25rem" }}>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5625rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, backgroundColor: ts.kickerBg, color: ts.kickerColor, padding: "0.25rem 0.625rem", borderRadius: "var(--radius-sm)" }}>{ARTICLE_TYPE_LABEL[a.articleType]}</span>
           <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5625rem", letterSpacing: "0.1em", textTransform: "uppercase", color: "var(--text-tertiary)" }}>{a.category}</span>
         </div>
         <h1 style={{ fontSize: "clamp(1.875rem, 4.5vw, 2.75rem)", fontWeight: 800, letterSpacing: "-0.03em", lineHeight: 1.15, color: "var(--text-primary)", margin: "0 0 1.25rem" }}>{a.title}</h1>
         <p style={{ fontSize: "1.1875rem", lineHeight: 1.7, color: "var(--text-secondary)", margin: "0 0 1.75rem", maxWidth: "48rem" }}>{a.excerpt}</p>
         <div style={{ display: "flex", alignItems: "center", gap: "1rem", flexWrap: "wrap" }}>
-          <div aria-hidden="true" style={{ width: "40px", height: "40px", borderRadius: "50%", backgroundColor: "var(--accent)", color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "0.875rem" }}>Z</div>
+          <div aria-hidden="true" style={{ width: "40px", height: "40px", borderRadius: "50%", backgroundColor: "var(--accent)", color: "#000", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 800, fontSize: "0.875rem" }}>AR</div>
           <div>
             <p style={{ fontSize: "0.875rem", fontWeight: 700, color: "var(--text-primary)", margin: 0 }}>{a.author} <span style={{ color: "var(--text-tertiary)", fontWeight: 400 }}>· {a.authorRole}</span></p>
             <p style={{ fontFamily: "var(--font-mono)", fontSize: "0.5625rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-tertiary)", margin: 0 }}>{fmtDate(a.publishedAt)} · {a.readingTime} min read</p>
@@ -485,7 +452,8 @@ export default async function ArticlePage({ params }: Props) {
         </div>
       </section>
 
-      {/* Prev / next */}
+      {/* Prev / next — published series only, rendered when a neighbour exists */}
+      {(prev || next) && (
       <nav aria-label="More articles" className="container pn-grid" style={{ marginTop: "3rem", display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
         {prev ? (
           <Link href={`/blogs/${prev.slug}`} className="pn-card" style={{ display: "flex", gap: "1rem", alignItems: "center", border: "1px solid var(--accent)", borderRadius: "var(--radius-md)", padding: "1.125rem", backgroundColor: "var(--bg-surface)" }}>
@@ -516,6 +484,7 @@ export default async function ArticlePage({ params }: Props) {
           </Link>
         )}
       </nav>
+      )}
     </article>
   );
 }

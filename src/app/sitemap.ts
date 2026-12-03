@@ -1,9 +1,7 @@
 import type { MetadataRoute } from "next";
-import { getAllProjects } from "@/data/projects";
-import { getAllArticles, ARTICLE_CATEGORIES, type BlogArticle } from "@/data/articles";
-import { allBlogArticles, getCategoryArticles } from "@/data/legacy-articles";
+import { ARTICLE_CATEGORIES } from "@/data/articles";
+import { getCategoryArticles, publishedBlogArticles } from "@/data/legacy-articles";
 import { servicePages } from "@/data/services";
-import { getPublishedDbPosts, dbPostToArticle } from "@/lib/blog-html";
 import { categorySlug } from "@/components/blog/categories";
 import { PAGE_SIZE } from "@/components/blog/BlogIndex";
 import { absoluteUrl } from "@/lib/site";
@@ -11,12 +9,15 @@ import { absoluteUrl } from "@/lib/site";
 /**
  * Full XML sitemap — every crawlable page on the site:
  *
- *   • 8 core pages            (/, /work, /blogs, /audit, /about, /contact, /privacy, /terms)
+ *   • 7 core pages            (/, /blogs, /audit, /about, /contact, /privacy, /terms)
  *   • 10 service pages        (/shopify-qa-testing, /shopify-plus-qa, …)
- *   • 93 case studies         (/work/[slug], published only — mirrors the /work archive)
- *   • 305 blog articles       (/blogs/[slug] — 299 generated + 6 legacy posts)
- *   • 6 topic hubs            (/blogs/category/[category])
- *   • paginated indexes       (/blogs/page/[n], /blogs/category/[c]/page/[n])
+ *   • 1 topic hub             (/blogs/category/technology)
+ *   • 10 published blog posts (/blogs/[slug] — the Technology series)
+ *
+ * Deliberately absent: every /work case study (kept live as portfolio pages,
+ * out of the index by choice) and the unpublished blog corpus — the generated
+ * matrix, legacy posts and retired editorial series 404 and must not be
+ * advertised.
  *
  * Pagination ranges are derived from the exact same data sources the pages
  * themselves use, so the sitemap can never advertise a URL that 404s.
@@ -31,7 +32,6 @@ type Entry = MetadataRoute.Sitemap[number];
 /** Pages that exist as static routes, with their relative SEO weight. */
 const CORE_PAGES: { path: string; changeFrequency: Entry["changeFrequency"]; priority: number }[] = [
   { path: "/", changeFrequency: "daily", priority: 1 },
-  { path: "/work", changeFrequency: "weekly", priority: 0.9 },
   { path: "/blogs", changeFrequency: "daily", priority: 0.9 },
   { path: "/audit", changeFrequency: "monthly", priority: 0.8 },
   { path: "/about", changeFrequency: "monthly", priority: 0.7 },
@@ -46,12 +46,6 @@ const parseDate = (iso?: string): Date | undefined => {
   return Number.isNaN(t) ? undefined : new Date(t);
 };
 
-const newestOf = (dates: (Date | undefined)[]): Date | undefined =>
-  dates.reduce<Date | undefined>(
-    (acc, d) => (d && (!acc || d > acc) ? d : acc),
-    undefined
-  );
-
 /**
  * Hero images, where they exist (legacy posts have none).
  * Image sitemaps require absolute URLs, so same-origin paths like
@@ -64,43 +58,19 @@ const imagesOf = (heroImage?: string): string[] | undefined => {
 };
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  // Published projects only — the same set the /work archive renders.
-  const projects = getAllProjects();
-
-  // Every article shown on /blogs (generated matrix + legacy posts + posts
-  // written in the /admin editor), newest first. Git articles win on slug
-  // collisions; the database degrades to "no posts" when unreachable.
-  const dbPosts = (await getPublishedDbPosts()).map(dbPostToArticle);
-  const seenSlugs = new Set(allBlogArticles().map((a) => a.slug));
-  const posts = [...allBlogArticles(), ...dbPosts.filter((a) => !seenSlugs.has(a.slug))].sort(
-    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
-  );
-
-  // The generated matrix only — used to track the newest article attached to
-  // each project (case-study lastmod). Category hubs slice their articles
-  // through getCategoryArticles() instead.
-  const categorySource = getAllArticles();
+  // The published blog corpus only (the Technology series), newest first.
+  // Unpublished git articles and /admin-editor posts are deliberately
+  // excluded: they are not linked from anywhere and must not be indexed.
+  const posts = publishedBlogArticles();
 
   const newestPost = posts.length ? parseDate(posts[0].publishedAt) : undefined;
-
-  // Newest article attached to each project → an honest lastmod for case studies.
-  const newestByProject = new Map<string, Date>();
-  for (const a of categorySource) {
-    if (!a.projectSlug || newestByProject.has(a.projectSlug)) continue; // list is date-desc
-    const d = parseDate(a.publishedAt);
-    if (d) newestByProject.set(a.projectSlug, d);
-  }
 
   /* ── Core pages ───────────────────────────────────────────────────────── */
   const coreRoutes: Entry[] = CORE_PAGES.map((page) => ({
     url: absoluteUrl(page.path),
     // Index pages change whenever new content lands; legal pages don't.
     lastModified:
-      page.path === "/" || page.path === "/blogs"
-        ? newestPost
-        : page.path === "/work"
-          ? newestOf([...newestByProject.values()])
-          : undefined,
+      page.path === "/" || page.path === "/blogs" ? newestPost : undefined,
     changeFrequency: page.changeFrequency,
     priority: page.priority,
   }));
@@ -157,17 +127,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }
   }
 
-  /* ── Case studies ─────────────────────────────────────────────────────── */
-  const projectRoutes: Entry[] = projects.map((p) => ({
-    url: absoluteUrl(`/work/${p.slug}`),
-    lastModified: newestByProject.get(p.slug),
-    changeFrequency: "monthly",
-    priority: p.featured ? 0.8 : 0.7,
-    images: imagesOf(p.heroImage),
-  }));
-
   /* ── Blog articles ────────────────────────────────────────────────────── */
-  const blogRoutes: Entry[] = posts.map((a: BlogArticle) => ({
+  const blogRoutes: Entry[] = posts.map((a) => ({
     url: absoluteUrl(`/blogs/${a.slug}`),
     lastModified: parseDate(a.publishedAt),
     changeFrequency: "monthly",
@@ -180,7 +141,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...serviceRoutes,
     ...blogPaginationRoutes,
     ...categoryRoutes,
-    ...projectRoutes,
     ...blogRoutes,
   ];
 }

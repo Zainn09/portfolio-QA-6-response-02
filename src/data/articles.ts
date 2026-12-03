@@ -61,9 +61,11 @@ export interface ArticleStub {
   primaryKeyword: string;
 }
 
-export const ARTICLE_CATEGORIES = [
-  "Shopify", "CRO", "AOV & Merchandising", "AI Commerce", "eCommerce Growth", "UX & Performance", "Technology",
-] as const;
+// The site publishes a single topic cluster. The earlier six categories
+// (Shopify, CRO, …) are retired together with the generated article matrix:
+// their articles are unpublished, their hubs 404, and no new content is
+// filed under them.
+export const ARTICLE_CATEGORIES = ["Technology"] as const;
 
 export const ARTICLE_TYPE_LABEL: Record<ArticleType, string> = {
   insight: "Insight",

@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { getProjectBySlug, getAllProjects } from "@/data/projects";
 import { CaseStudyPage } from "@/components/case-study/CaseStudyPage";
-import { getArticlesByProject, getRelatedArticles, stubOf } from "@/data/articles";
+import type { ArticleStub } from "@/data/articles";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { SITE_URL, absoluteUrl } from "@/lib/site";
 
@@ -51,9 +51,10 @@ export default async function CaseStudyRoute({ params }: Props) {
     .filter((p) => p.slug !== slug && (p.industry === project!.industry || p.platform === project!.platform))
     .slice(0, 3);
 
-  const own = getArticlesByProject(slug);
-  const anchor = own.find((a) => a.articleType === "case-study") ?? own[0];
-  const relatedArticles = anchor ? getRelatedArticles(anchor, 4) : own.slice(0, 4).map((a) => stubOf(a));
+  // Case studies no longer cross-link to blog posts: the site publishes a
+  // single enterprise-technology cluster, and the old matrix posts those
+  // links pointed at are unpublished (their slugs would 404).
+  const relatedArticles: ArticleStub[] = [];
 
   const url = absoluteUrl(`/work/${project.slug}`);
   const p = project!;

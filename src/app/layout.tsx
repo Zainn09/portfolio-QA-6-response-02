@@ -7,7 +7,7 @@ import type { MegaMenuData } from "@/components/navigation/MegaMenu";
 import { SiteChrome } from "@/components/layout/SiteChrome";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { getFeaturedProjects } from "@/data/projects";
-import { articleStubs } from "@/data/articles";
+import { publishedBlogArticles } from "@/data/legacy-articles";
 import { SITE_NAME, SITE_URL, absoluteUrl } from "@/lib/site";
 
 /**
@@ -32,8 +32,7 @@ function getMegaMenuData(): MegaMenuData {
         featuredOrder: p.featuredOrder,
         hasCritical: p.issues.some((issue) => issue.severity === "critical"),
       })),
-    latestPosts: [...articleStubs]
-      .sort((a, b) => +new Date(b.publishedAt) - +new Date(a.publishedAt))
+    latestPosts: publishedBlogArticles()
       .slice(0, 3)
       .map((a) => ({
         slug: a.slug,
@@ -84,7 +83,7 @@ const entityGraph = {
       url: SITE_URL,
       name: SITE_NAME,
       description:
-        "QA case studies, Shopify testing guides and store teardowns from 100+ audited storefronts.",
+        "QA case studies from audited storefronts and enterprise technology analysis — NVIDIA's 2026 silicon cycle, the Microsoft Outlook transition, Copilot in Outlook, email security and passkeys — through a quality-assurance lens.",
       publisher: { "@id": `${SITE_URL}/#organization` },
       inLanguage: "en",
     },
@@ -122,7 +121,7 @@ const entityGraph = {
 
 export const metadata: Metadata = {
   title: {
-    default: "QA Specialist — Shopify & Shopify Plus Quality Assurance",
+    default: "ABDULREHMAN — Shopify QA Specialist & Enterprise Tech Blog",
     template: "%s | QA Specialist",
   },
   description:
@@ -137,7 +136,7 @@ export const metadata: Metadata = {
   alternates: {
     types: {
       "application/rss+xml": [
-        { url: "/feed.xml", title: "QA Specialist — Blog RSS feed" },
+        { url: "/feed.xml", title: "ABDULREHMAN — Blog RSS feed" },
       ],
     },
   },
@@ -145,14 +144,14 @@ export const metadata: Metadata = {
     type: "website",
     siteName: SITE_NAME,
     url: SITE_URL,
-    title: "QA Specialist — Shopify & Shopify Plus Quality Assurance",
+    title: "ABDULREHMAN — Shopify QA Specialist & Enterprise Tech Blog",
     description:
-      "I find what your store gets wrong before your customers do. 100+ stores tested. 20 Shopify Plus projects.",
+      "I find what your store gets wrong before your customers do. 100+ stores tested. 20 Shopify Plus projects. Plus enterprise tech analysis: NVIDIA, Microsoft Outlook, Copilot, email security.",
     locale: "en_GB",
   },
   twitter: {
     card: "summary_large_image",
-    title: "QA Specialist — Shopify & Shopify Plus Quality Assurance",
+    title: "ABDULREHMAN — Shopify QA Specialist & Enterprise Tech Blog",
     description: "I find what your store gets wrong before your customers do.",
   },
   authors: [{ name: "ABDULREHMAN", url: absoluteUrl("/about") }],
