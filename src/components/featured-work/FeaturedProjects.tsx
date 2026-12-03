@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useRef, useCallback, useEffect } from "react";
+import React, { useState, useRef, useCallback, useEffect, useLayoutEffect } from "react";
 import Link from "next/link";
 import { MotionConfig } from "framer-motion";
 import { Reveal } from "@/components/motion/Reveal";
@@ -42,9 +42,24 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
   const [activeIndex, setActiveIndex] = useState(0);
   const [progress, setProgress] = useState(0);
   const [isMobile, setIsMobile] = useState(false);
+  const [loaded, setLoaded] = useState<Record<number, boolean>>({});
   const trackRef = useRef<HTMLElement>(null);
   const railRef = useRef<HTMLDivElement>(null);
   const prevIdx = useRef(0);
+  const imgRefs = useRef<(HTMLImageElement | null)[]>([]);
+
+  const markLoaded = useCallback((i: number) => {
+    setLoaded((prev) => (prev[i] ? prev : { ...prev, [i]: true }));
+  }, []);
+
+  // Cached images finish before onLoad listeners attach — detect them on
+  // mount so their slides are never held back (or popped in) by a missing
+  // load event.
+  useEffect(() => {
+    imgRefs.current.forEach((el, i) => {
+      if (el && el.complete && el.naturalWidth > 0) markLoaded(i);
+    });
+  }, [markLoaded]);
 
   // Mobile = classic tap-through carousel (no pinning, no overlap risk)
   useEffect(() => {
@@ -54,6 +69,23 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
     mq.addEventListener("change", apply);
     return () => mq.removeEventListener("change", apply);
   }, []);
+
+  // Resolve the active project from the (restored) scroll position BEFORE
+  // first paint. On a reload the browser restores the previous position
+  // briefly; without this the section paints on slide 0 and then
+  // crossfades to the right slide — a visible flash of the wrong capture.
+  useLayoutEffect(() => {
+    if (isMobile) return;
+    const track = trackRef.current;
+    if (!track) return;
+    const rect = track.getBoundingClientRect();
+    const total = track.offsetHeight - window.innerHeight;
+    const p = total > 0 ? Math.min(1, Math.max(0, -rect.top / total)) : 0;
+    setProgress(p);
+    const idx = Math.min(projects.length - 1, Math.floor(p * projects.length));
+    prevIdx.current = idx;
+    setActiveIndex(idx);
+  }, [isMobile, projects.length]);
 
   // Desktop scroll driver: track progress maps across all 10 projects
   useEffect(() => {
@@ -387,6 +419,51 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                   onTouchEnd={onTouchEnd}
                   style={{ touchAction: "pan-y" }}
                 >
+                  {/* Branded placeholder while the active capture is not
+                      loaded — the frame never shows a bare background, and
+                      the capture fades in instead of popping. */}
+                  {!loaded[activeIndex] && (
+                    <div
+                      aria-hidden="true"
+                      style={{
+                        position: "absolute",
+                        inset: 0,
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        gap: "0.875rem",
+                        backgroundColor: "var(--bg-surface)",
+                      }}
+                    >
+                      {/* eslint-disable-next-line @next/next/no-img-element */}
+                      <img src="/logo/void-flux-ar.svg" alt="" width={44} height={44} style={{ width: "44px", height: "44px", opacity: 0.55 }} />
+                      <span
+                        style={{
+                          fontFamily: "var(--font-mono)",
+                          fontSize: "0.5625rem",
+                          letterSpacing: "0.14em",
+                          textTransform: "uppercase",
+                          color: "var(--text-tertiary)",
+                          display: "flex",
+                          alignItems: "center",
+                          gap: "0.375rem",
+                        }}
+                      >
+                        <span
+                          style={{
+                            width: "6px",
+                            height: "6px",
+                            borderRadius: "50%",
+                            backgroundColor: "var(--accent)",
+                            animation: "pulse-dot 2s ease-in-out infinite",
+                          }}
+                        />
+                        Capture {String(activeIndex + 1).padStart(2, "0")} /{" "}
+                        {String(projects.length).padStart(2, "0")} — loading
+                      </span>
+                    </div>
+                  )}
                   {projects.map((p, i) => {
                     const isActive = i === activeIndex;
                     return (
@@ -394,15 +471,25 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                         key={p.id}
                         aria-hidden={!isActive}
                         data-active={isActive}
+                        data-loaded={Boolean(loaded[i])}
                         className="featured-visual-slide"
                       >
-                        {/* Real store capture from the audit */}
+                        {/* Real store capture from the audit.
+                            All ten are eager on purpose: they are preloaded
+                            in the page's <head>, so "eager" is a cache hit —
+                            lazy would defer exactly the frame that pops in
+                            when the section first becomes visible. */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
+                          ref={(el) => {
+                            imgRefs.current[i] = el;
+                          }}
                           src={p.heroImage}
                           alt={`${p.title} — store capture from the QA audit`}
-                          loading={i === 0 ? "eager" : "lazy"}
+                          loading="eager"
                           decoding="async"
+                          onLoad={() => markLoaded(i)}
+                          onError={() => markLoaded(i)}
                           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover", objectPosition: "top" }}
                         />
                         <div
@@ -414,62 +501,6 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                           }}
                         />
 
-                        {/* Issue markers — mount on activation so they pop in */}
-                        {isActive &&
-                          p.issues.slice(0, 2).map((issue, j) => (
-                            <div
-                              key={issue.id}
-                              title={issue.title}
-                              aria-label={`Issue ${issue.id}: ${issue.title}`}
-                              style={{
-                                position: "absolute",
-                                ...(j === 0 ? { top: "12%", right: "30%" } : { bottom: "35%", left: "55%" }),
-                                width: "22px",
-                                height: "22px",
-                                borderRadius: "50%",
-                                backgroundColor:
-                                  issue.severity === "critical"
-                                    ? "var(--critical)"
-                                    : issue.severity === "major"
-                                    ? "var(--major)"
-                                    : "var(--minor)",
-                                color: "white",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                fontFamily: "var(--font-mono)",
-                                fontSize: "0.5625rem",
-                                fontWeight: 700,
-                                cursor: "default",
-                                boxShadow: "0 2px 8px rgba(0,0,0,0.2)",
-                                animation: "marker-appear 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) forwards",
-                                animationDelay: `${j * 150 + 250}ms`,
-                                opacity: 0,
-                              }}
-                            >
-                              {String(j + 1).padStart(2, "0")}
-                            </div>
-                          ))}
-
-                        {/* Industry tag */}
-                        <div
-                          style={{
-                            position: "absolute",
-                            top: "0.75rem",
-                            left: "0.75rem",
-                            backgroundColor: "var(--bg-primary)",
-                            border: "1px solid var(--border)",
-                            padding: "0.25rem 0.625rem",
-                            borderRadius: "var(--radius-sm)",
-                            fontFamily: "var(--font-mono)",
-                            fontSize: "0.5625rem",
-                            letterSpacing: "0.1em",
-                            textTransform: "uppercase",
-                            color: "var(--text-secondary)",
-                          }}
-                        >
-                          {p.industry}
-                        </div>
                       </div>
                     );
                   })}
@@ -791,7 +822,11 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
               visibility 0s linear 500ms;
             pointer-events: none;
           }
-          .featured-visual-slide[data-active="true"] {
+          /* A slide is visible only when it is active AND its capture has
+             finished loading — so the image can never pop into a frame the
+             user is already looking at. Its first appearance is always the
+             500ms fade, and the branded placeholder covers everything before. */
+          .featured-visual-slide[data-active="true"][data-loaded="true"] {
             opacity: 1;
             transform: none;
             visibility: visible;

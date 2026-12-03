@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { notFound, redirect } from "next/navigation";
 import Link from "next/link";
 import { stubOf, ARTICLE_CATEGORIES } from "@/data/articles";
-import { allBlogArticles, searchAllArticles } from "@/data/legacy-articles";
+import { publishedBlogArticles, searchAllArticles } from "@/data/legacy-articles";
 import { CategoryChips, IndexCard, Pagination, SearchBox, PAGE_SIZE } from "@/components/blog/BlogIndex";
 
 interface Props {
@@ -11,7 +11,7 @@ interface Props {
 }
 
 export function generateStaticParams() {
-  const total = Math.ceil(allBlogArticles().length / PAGE_SIZE);
+  const total = Math.ceil(publishedBlogArticles().length / PAGE_SIZE);
   return Array.from({ length: Math.max(0, total - 1) }, (_, i) => ({ page: String(i + 2) }));
 }
 
@@ -20,11 +20,11 @@ export const dynamicParams = false;
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { page } = await params;
   const n = Number(page);
-  const total = Math.max(1, Math.ceil(allBlogArticles().length / PAGE_SIZE));
+  const total = Math.max(1, Math.ceil(publishedBlogArticles().length / PAGE_SIZE));
   if (!Number.isInteger(n) || n < 2 || n > total) notFound();
   return {
-    title: `Blog — Page ${page} | QA Insights, Guides & Store Case Studies`,
-    description: "All Shopify QA articles, continuation pages: conversion teardowns, AOV plays, AI testing workflows and store case stories.",
+    title: `Blog — Page ${page}`,
+    description: "Enterprise technology and QA analysis, continuation pages.",
     alternates: { canonical: `/blogs/page/${page}` },
   };
 }
@@ -38,7 +38,7 @@ export default async function BlogPageN({ params, searchParams }: Props) {
 
   const validCategory = category && ARTICLE_CATEGORIES.includes(category as (typeof ARTICLE_CATEGORIES)[number]) ? category : undefined;
   const sortKey = ["newest", "oldest", "az"].includes(sort ?? "") ? sort! : "newest";
-  let list = (q && q.trim() ? searchAllArticles(q) : allBlogArticles());
+  let list = (q && q.trim() ? searchAllArticles(q) : publishedBlogArticles());
   if (validCategory) list = list.filter((a) => a.category === validCategory);
   if (sortKey === "oldest") list = [...list].reverse();
   if (sortKey === "az") list = [...list].sort((x, y) => x.title.localeCompare(y.title));
