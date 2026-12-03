@@ -105,18 +105,18 @@ export const techOutlookArticles: BlogArticle[] = [
             "title": "Related reading",
             "items": [
                   {
-                        "text": "How measured performance, not specs, should drive infrastructure decisions",
-                        "href": "/blogs/site-speed-is-a-conversion-strategy-core-web-vitals-for-e-commerce-brands"
+                        "text": "How Blackwell and Rubin systems get validated for performance and reliability",
+                        "href": "/blogs/blackwell-rubin-gpu-performance-reliability-testing"
                   },
                   {
-                        "text": "The AI testing stack: keeping generated workloads honest",
-                        "href": "/blogs/2026-ai-testing-stack-shopify-qa"
+                        "text": "AI is moving faster than the testing around it: the QA gate",
+                        "href": "/blogs/ai-adoption-velocity-qa-gate"
                   },
                   {
                         "text": "All technology and QA analysis",
                         "href": "/blogs/category/technology"
                   }
-            ]
+                ]
       }
 ],
     "faq": [
@@ -239,18 +239,18 @@ export const techOutlookArticles: BlogArticle[] = [
             "title": "Related reading",
             "items": [
                   {
-                        "text": "The AI testing stack: keeping generated workloads honest",
-                        "href": "/blogs/2026-ai-testing-stack-shopify-qa"
+                        "text": "NVIDIA's 2026 announcements and the validation gap they create",
+                        "href": "/blogs/nvidia-ai-vision-2026-announcements"
                   },
                   {
-                        "text": "How measured performance, not specs, should drive infrastructure decisions",
-                        "href": "/blogs/site-speed-is-a-conversion-strategy-core-web-vitals-for-e-commerce-brands"
+                        "text": "The 2026 AI infrastructure boom and what reliability means at data-centre scale",
+                        "href": "/blogs/2026-ai-infrastructure-investment-data-centre-reliability"
                   },
                   {
-                        "text": "Why quality assurance gets neglected in high-velocity releases",
-                        "href": "/blogs/why-quality-assurance-is-neglected"
+                        "text": "AI is moving faster than the testing around it: the QA gate",
+                        "href": "/blogs/ai-adoption-velocity-qa-gate"
                   }
-            ]
+                ]
       }
 ],
     "faq": [
@@ -357,10 +357,10 @@ export const techOutlookArticles: BlogArticle[] = [
                         "href": "/blogs/blackwell-rubin-gpu-performance-reliability-testing"
                   },
                   {
-                        "text": "Why quality assurance gets neglected in high-velocity releases",
-                        "href": "/blogs/why-quality-assurance-is-neglected"
+                        "text": "AI is moving faster than the testing around it: the QA gate",
+                        "href": "/blogs/ai-adoption-velocity-qa-gate"
                   }
-            ]
+                ]
       }
 ],
     "faq": [
@@ -595,10 +595,10 @@ export const techOutlookArticles: BlogArticle[] = [
                         "href": "/blogs/microsoft-outlook-migration-checklist"
                   },
                   {
-                        "text": "Why quality assurance gets neglected in high-velocity releases",
-                        "href": "/blogs/why-quality-assurance-is-neglected"
+                        "text": "M365 Copilot in Outlook: the testing that turns hope into trust",
+                        "href": "/blogs/microsoft-365-copilot-outlook-trust-testing"
                   }
-            ]
+                ]
       }
 ],
     "faq": [
@@ -819,10 +819,10 @@ export const techOutlookArticles: BlogArticle[] = [
                         "href": "/blogs/microsoft-365-copilot-outlook-trust-testing"
                   },
                   {
-                        "text": "Why quality assurance gets neglected in high-velocity releases",
-                        "href": "/blogs/why-quality-assurance-is-neglected"
+                        "text": "AI is moving faster than the testing around it: the QA gate",
+                        "href": "/blogs/ai-adoption-velocity-qa-gate"
                   }
-            ]
+                ]
       }
 ],
     "faq": [
