@@ -12,7 +12,8 @@ import { absoluteUrl } from "@/lib/site";
  *   • 7 core pages            (/, /blogs, /audit, /about, /contact, /privacy, /terms)
  *   • 10 service pages        (/shopify-qa-testing, /shopify-plus-qa, …)
  *   • 1 topic hub             (/blogs/category/technology)
- *   • 10 published blog posts (/blogs/[slug] — the Technology series)
+ *   • 12 published blog posts (/blogs/[slug] — the Technology series
+ *                            and the two practical QA guides)
  *
  * Deliberately absent: every /work case study (kept live as portfolio pages,
  * out of the index by choice) and the unpublished blog corpus — the generated

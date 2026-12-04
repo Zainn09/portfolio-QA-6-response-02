@@ -12,7 +12,7 @@ interface Props {
 }
 
 // The blog publishes a single topic cluster (Technology). The index renders
-// per request in case the published set grows, but today it lists the ten
+// per request in case the published set grows, but today it lists the twelve
 // hand-written articles and nothing else.
 export const dynamic = "force-dynamic";
 

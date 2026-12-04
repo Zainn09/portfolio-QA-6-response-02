@@ -109,7 +109,7 @@ from `robots.txt`; to submit it manually:
 
 Suggested checks after deploying:
 
-1. **Sitemaps** — status "Success", ~458 discovered URLs.
+1. **Sitemaps** — status "Success", ~30 discovered URLs (12 posts + core, service and hub pages).
 2. **Pages** — watch for "Discovered – currently not indexed" on the older
    articles; that is a crawl-budget signal, not an error.
 3. **Enhancements** — confirm Article / FAQ / Breadcrumb rich results are

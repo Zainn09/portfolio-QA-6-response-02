@@ -1006,3 +1006,98 @@ summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   .service-grid,
   .service-grid.cols-2 { grid-template-columns: 1fr; }
 }
+
+/* ─── Article tables and figures (blog body) ─────────────────────────────── */
+
+/* Data tables in an article. Same pattern as the service tables: the wrapper
+   scrolls, the table keeps a readable minimum width, and the header uses the
+   mono accent style the rest of the site already uses. */
+.article-table-wrap {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-surface);
+  margin: 2rem 0;
+}
+.article-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 34rem;
+  font-size: 0.9375rem;
+}
+.article-table th,
+.article-table td {
+  text-align: left;
+  padding: 0.8125rem 1.125rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: top;
+  line-height: 1.6;
+}
+.article-table thead th {
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-primary);
+  background-color: var(--bg-secondary);
+}
+.article-table tbody th {
+  font-weight: 600;
+  color: var(--text-primary);
+}
+.article-table tbody td { color: var(--text-secondary); }
+.article-table tbody tr:last-child th,
+.article-table tbody tr:last-child td { border-bottom: none; }
+.article-table caption {
+  caption-side: bottom;
+  padding: 0.75rem 1.125rem;
+  text-align: left;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+}
+.article-table-note {
+  margin: -1rem 0 2rem;
+  font-size: 0.875rem;
+  line-height: 1.6;
+  color: var(--text-tertiary);
+}
+
+/* Figures are inline SVG so they follow the theme without a second asset,
+   scale without blurring, and expose their own <title>/<desc> to assistive
+   technology. The wrapper scrolls rather than shrinking the labels to dust. */
+.qa-fig { margin: 2.5rem 0; }
+.qa-fig-scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  background-color: var(--bg-surface);
+  padding: 1.25rem;
+}
+.qa-svg { display: block; width: 100%; min-width: 32rem; height: auto; color: var(--text-secondary); }
+.qa-svg .box { fill: transparent; stroke: var(--border-strong); stroke-width: 1; }
+.qa-svg .badge { fill: var(--accent-muted); stroke: var(--accent); stroke-width: 1.5; }
+.qa-svg .badgeText { fill: var(--text-primary); font-weight: 700; }
+.qa-svg .k { fill: var(--text-primary); font-weight: 600; }
+.qa-svg .d { fill: var(--text-secondary); }
+.qa-svg .e { fill: var(--text-tertiary); }
+.qa-svg .m {
+  fill: var(--text-tertiary);
+  font-family: var(--font-mono);
+  font-size: 11px;
+  letter-spacing: 0.12em;
+}
+.qa-svg .line { stroke: var(--text-tertiary); stroke-width: 1.5; fill: none; }
+.qa-fig figcaption {
+  margin-top: 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.5625rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-tertiary);
+  text-align: center;
+}

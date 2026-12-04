@@ -32,6 +32,6 @@ export const CLUSTER_COPY: Record<string, { deck: string }> = {
     deck: "Platform-specific notes for Shopify merchants: themes, apps, metaobjects, native checkout behaviour and the quirks only QA surfaces.",
   },
   Technology: {
-    deck: "Enterprise technology through a QA lens: NVIDIA's 2026 silicon cycle, the Outlook transition, Copilot in the inbox, and the validation that proves it works.",
+    deck: "Enterprise technology through a QA lens: NVIDIA's 2026 silicon cycle, the Outlook transition, Copilot in the inbox, plus practical guides to regression testing and storefront accessibility.",
   },
 };

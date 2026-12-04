@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { getRelatedArticles, PREV_NEXT, stubOf, type BlogArticle, type ArticleBlock } from "@/data/articles";
+import { getRelatedArticles, stubOf, type BlogArticle, type ArticleBlock } from "@/data/articles";
 import { publishedBlogArticles } from "@/data/legacy-articles";
 import { Toc } from "@/components/blog/Toc";
 import { SITE_URL } from "@/lib/site";
@@ -189,6 +189,37 @@ function Blocks({ body }: { body: ArticleBlock[] }) {
                 ))}
               </div>
             );
+          case "table":
+            return (
+              <div key={i} style={{ margin: "2rem 0" }}>
+                <div className="article-table-wrap">
+                  <table className="article-table">
+                    {b.caption && <caption>{b.caption}</caption>}
+                    <thead>
+                      <tr>
+                        {b.headers.map((h, j) => (
+                          <th key={j} scope="col">{h === "" ? <span style={{ position: "absolute", width: 1, height: 1, overflow: "hidden", clip: "rect(0 0 0 0)", whiteSpace: "nowrap" }}>Item</span> : h}</th>
+                        ))}
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {b.rows.map((row, r) => (
+                        <tr key={r}>
+                          {row.map((cell, c) =>
+                            c === 0 ? (
+                              <th key={c} scope="row"><Inline text={cell} /></th>
+                            ) : (
+                              <td key={c}><Inline text={cell} /></td>
+                            )
+                          )}
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+                {b.note && <p className="article-table-note">{b.note}</p>}
+              </div>
+            );
           case "html":
             return <div key={i} className="legacy-post-content" dangerouslySetInnerHTML={{ __html: b.html }} />;
           case "cta":
@@ -297,7 +328,12 @@ export default async function ArticlePage({ params }: Props) {
   // Related posts are always published siblings, so the related grid can
   // never link to an unpublished slug.
   const related = getRelatedArticles(a, 4, publishedBlogArticles());
-  const { prev, next } = PREV_NEXT(a.slug);
+  // Prev/next walk the published list (newest first), not the unpublished
+  // corpus behind PREV_NEXT — otherwise a neighbour could be a 404.
+  const published = publishedBlogArticles();
+  const at = published.findIndex((p) => p.slug === a.slug);
+  const prev = at > 0 ? stubOf(published[at - 1]) : undefined;
+  const next = at >= 0 && at < published.length - 1 ? stubOf(published[at + 1]) : undefined;
   const toc = a.body.map((b, i) => ({ text: b.type === "h2" && "text" in b ? b.text : "", i })).filter((x) => x.text);
   const showToc = toc.length >= 4;
   const articleUrl = `${SITE_URL}/blogs/${a.slug}`;

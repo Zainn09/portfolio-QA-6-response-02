@@ -14,6 +14,15 @@ export type ArticleBlock =
   | { type: "imagePair"; items: { src: string; alt: string }[] }
   | { type: "links"; title: string; items: { text: string; href: string }[] }
   | { type: "metrics"; items: { label: string; value: string }[] }
+  | {
+      type: "table";
+      headers: string[];
+      rows: string[][];
+      /** Rendered under the table as a <caption> in the site's mono style. */
+      caption?: string;
+      /** A short clarification printed beneath the table. */
+      note?: string;
+    }
   | { type: "html"; html: string }
   | { type: "cta"; title: string; text: string; href: string; label: string };
 

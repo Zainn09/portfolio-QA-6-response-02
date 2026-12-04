@@ -1,6 +1,7 @@
 import type { BlogArticle } from "@/data/articles";
 import { getAllArticles } from "@/data/articles";
 import { techOutlookArticles } from "@/data/tech-outlook-articles";
+import { qaGuidesArticles } from "@/data/qa-guides-articles";
 import { staticBlogPosts } from "@/data/blogs";
 import { editorialArticles } from "@/data/editorial-articles";
 
@@ -36,7 +37,7 @@ export const legacyArticles: BlogArticle[] = staticBlogPosts.map((p, i) => ({
 
 /** Every article on the site — generated matrix first-class, legacy posts included. */
 export const allBlogArticles = (): BlogArticle[] =>
-  [...getAllArticles(), ...legacyArticles, ...editorialArticles, ...techOutlookArticles].sort(
+  [...getAllArticles(), ...legacyArticles, ...editorialArticles, ...techOutlookArticles, ...qaGuidesArticles].sort(
     (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
   );
 
@@ -52,7 +53,9 @@ export const allBlogArticles = (): BlogArticle[] =>
  * "latest posts" surfaces all read from the same source of truth.
  */
 export const publishedBlogArticles = (): BlogArticle[] =>
-  [...techOutlookArticles].sort((a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt));
+  [...techOutlookArticles, ...qaGuidesArticles].sort(
+    (a, b) => Date.parse(b.publishedAt) - Date.parse(a.publishedAt),
+  );
 
 /**
  * The articles a /blogs/category/<slug> hub lists. Only published blogs are
