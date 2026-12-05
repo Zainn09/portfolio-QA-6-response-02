@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import toast from "react-hot-toast";
 import { Reveal } from "@/components/motion/Reveal";
+import styles from "./ContactSection.module.css";
 
 const schema = z.object({
   name: z.string().min(2, "Name is required"),
@@ -62,7 +63,7 @@ export function ContactSection() {
             gap: "3.5rem",
             alignItems: "start",
           }}
-          className="contact-grid"
+          className={styles.grid}
         >
           {/* Left: copy */}
           <Reveal>
@@ -269,15 +270,6 @@ export function ContactSection() {
           </Reveal>
         </div>
       </div>
-
-      <style jsx>{`
-        @media (max-width: 900px) {
-          .contact-grid {
-            grid-template-columns: 1fr !important;
-            gap: 3rem !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

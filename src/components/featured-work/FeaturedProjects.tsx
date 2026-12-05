@@ -5,6 +5,7 @@ import Link from "next/link";
 import { MotionConfig } from "framer-motion";
 import { Reveal } from "@/components/motion/Reveal";
 import type { Project } from "@/data/projects";
+import styles from "./FeaturedProjects.module.css";
 
 interface FeaturedProjectsProps {
   projects: Project[];
@@ -209,10 +210,10 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
         aria-roledescription="carousel"
         tabIndex={0}
         onKeyDown={onKeyDown}
-        className="featured-track"
+        className={styles.track}
         style={{ height: `${projects.length * VH_PER_PROJECT}vh` }}
       >
-        <div className="featured-stage">
+        <div className={styles.stage}>
           <div className="container" style={{ width: "100%" }}>
             {/* Section header — static, never moves */}
             <Reveal>
@@ -338,7 +339,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                 gap: "3rem",
                 alignItems: "start",
               }}
-              className="featured-grid"
+              className={styles.grid}
             >
               {/* Left column — frame stays fixed, only the visual swaps */}
               <div>
@@ -414,7 +415,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
 
                 {/* Fixed visual frame — slides crossfade INSIDE, box never moves */}
                 <div
-                  className="featured-visual-box"
+                  className={styles.visualBox}
                   onTouchStart={onTouchStart}
                   onTouchEnd={onTouchEnd}
                   style={{ touchAction: "pan-y" }}
@@ -437,7 +438,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                       }}
                     >
                       {/* eslint-disable-next-line @next/next/no-img-element */}
-                      <img src="/logo/void-flux-ar.svg" alt="" width={44} height={44} style={{ width: "44px", height: "44px", opacity: 0.55 }} />
+                      <img src="/logo/void-flux-ar.svg" alt="" width={44} height={44} loading="lazy" decoding="async" style={{ width: "44px", height: "44px", opacity: 0.55 }} />
                       <span
                         style={{
                           fontFamily: "var(--font-mono)",
@@ -472,13 +473,23 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                         aria-hidden={!isActive}
                         data-active={isActive}
                         data-loaded={Boolean(loaded[i])}
-                        className="featured-visual-slide"
+                        className={styles.slide}
+                        /* First-paint guarantee: a slide that is not both
+                           active and loaded is hidden by inline style, not
+                           only by the stylesheet. Even if a CSS chunk were
+                           delayed or missing, the ten captures could never
+                           render at once. The fade still runs, because
+                           removing the inline override transitions the
+                           computed opacity back to the class's 1. */
+                        style={
+                          isActive && loaded[i]
+                            ? undefined
+                            : { opacity: 0, visibility: "hidden" as const }
+                        }
                       >
-                        {/* Real store capture from the audit.
-                            All ten are eager on purpose: they are preloaded
-                            in the page's <head>, so "eager" is a cache hit —
-                            lazy would defer exactly the frame that pops in
-                            when the section first becomes visible. */}
+                        {/* Real store capture from the audit. The frame is
+                            reserved by the box's aspect-ratio, so nothing
+                            shifts when a capture arrives. */}
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           ref={(el) => {
@@ -486,7 +497,13 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                           }}
                           src={p.heroImage}
                           alt={`${p.title} — store capture from the QA audit`}
-                          loading="eager"
+                          /* Only the first capture is eager, at low
+                             priority: it is the one that can appear while
+                             the page is still settling. The rest load as
+                             the section approaches, and the branded
+                             placeholder covers any that are late. */
+                          loading={i === 0 ? "eager" : "lazy"}
+                          fetchPriority={i === 0 ? "low" : undefined}
                           decoding="async"
                           onLoad={() => markLoaded(i)}
                           onError={() => markLoaded(i)}
@@ -579,7 +596,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
               </div>
 
               {/* Right column — details crossfade in a fixed stack, column never moves */}
-              <div className="featured-details-stack">
+              <div className={styles.detailsStack}>
                 {projects.map((p, i) => {
                   const isActive = i === activeIndex;
                   const primaryIssue = p.issues[0];
@@ -588,7 +605,7 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
                       key={p.id}
                       aria-hidden={!isActive}
                       data-active={isActive}
-                      className="featured-details-slide"
+                      className={styles.detailsSlide}
                     >
                       {/* Meta tags */}
                       <div style={{ display: "flex", flexWrap: "wrap", gap: "0.5rem", marginBottom: "1rem" }}>
@@ -779,113 +796,6 @@ export function FeaturedProjects({ projects }: FeaturedProjectsProps) {
             </div>
           </div>
         </div>
-
-        <style jsx>{`
-          .featured-track {
-            position: relative;
-            background-color: var(--bg-secondary);
-            border-bottom: 1px solid var(--border);
-            outline: none;
-          }
-          /* Pinned below the navbar so the top divider is never hidden behind it */
-          .featured-stage {
-            position: sticky;
-            top: var(--nav-height);
-            height: calc(100vh - var(--nav-height));
-            height: calc(100svh - var(--nav-height));
-            display: flex;
-            align-items: center;
-            overflow-y: auto;
-            scrollbar-width: thin;
-            background-color: var(--bg-secondary);
-            border-top: 1px solid var(--border);
-          }
-          /* Fixed visual frame: slides crossfade inside, the box never moves */
-          .featured-visual-box {
-            position: relative;
-            aspect-ratio: 16/10;
-            background-color: var(--bg-surface);
-            border: 1px solid var(--border);
-            border-radius: var(--radius-md);
-            overflow: hidden;
-            margin-bottom: 1.25rem;
-          }
-          .featured-visual-slide {
-            position: absolute;
-            inset: 0;
-            opacity: 0;
-            transform: scale(1.02);
-            visibility: hidden;
-            transition:
-              opacity 500ms ease,
-              transform 600ms ease,
-              visibility 0s linear 500ms;
-            pointer-events: none;
-          }
-          /* A slide is visible only when it is active AND its capture has
-             finished loading — so the image can never pop into a frame the
-             user is already looking at. Its first appearance is always the
-             500ms fade, and the branded placeholder covers everything before. */
-          .featured-visual-slide[data-active="true"][data-loaded="true"] {
-            opacity: 1;
-            transform: none;
-            visibility: visible;
-            transition:
-              opacity 500ms ease,
-              transform 600ms ease,
-              visibility 0s;
-            pointer-events: auto;
-          }
-          /* Details stack: height = tallest panel, so the column never jumps */
-          .featured-details-stack {
-            display: grid;
-          }
-          .featured-details-slide {
-            grid-area: 1 / 1;
-            opacity: 0;
-            transform: translateY(14px);
-            visibility: hidden;
-            transition:
-              opacity 450ms ease,
-              transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1),
-              visibility 0s linear 450ms;
-            pointer-events: none;
-          }
-          .featured-details-slide[data-active="true"] {
-            opacity: 1;
-            transform: none;
-            visibility: visible;
-            transition:
-              opacity 450ms ease,
-              transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1),
-              visibility 0s;
-            pointer-events: auto;
-          }
-          @media (prefers-reduced-motion: reduce) {
-            .featured-visual-slide,
-            .featured-details-slide {
-              transition: none;
-              transform: none;
-            }
-          }
-          @media (max-width: 900px) {
-            .featured-track {
-              height: auto !important;
-            }
-            .featured-stage {
-              position: static !important;
-              height: auto !important;
-              display: block !important;
-              overflow: visible !important;
-              padding-top: clamp(3rem, 6vw, 4.5rem);
-              padding-bottom: clamp(3rem, 6vw, 4.5rem);
-            }
-            .featured-grid {
-              grid-template-columns: 1fr !important;
-              gap: 2rem !important;
-            }
-          }
-        `}</style>
       </section>
     </MotionConfig>
   );

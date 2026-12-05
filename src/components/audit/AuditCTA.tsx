@@ -6,6 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 import toast from "react-hot-toast";
 import { Reveal } from "@/components/motion/Reveal";
+import styles from "./AuditCTA.module.css";
 
 const schema = z.object({
   name: z.string().min(2, "Name is required"),
@@ -60,7 +61,7 @@ export function AuditCTA() {
             gap: "3.5rem",
             alignItems: "start",
           }}
-          className="audit-grid"
+          className={styles.grid}
         >
           {/* Left: copy */}
           <Reveal>
@@ -350,19 +351,6 @@ export function AuditCTA() {
           </Reveal>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes spin {
-          from { transform: rotate(0deg); }
-          to { transform: rotate(360deg); }
-        }
-        @media (max-width: 900px) {
-          .audit-grid {
-            grid-template-columns: 1fr !important;
-            gap: 3rem !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

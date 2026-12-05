@@ -24,6 +24,7 @@ import {
   Wrench,
   TrendingUp,
 } from "lucide-react";
+import styles from "./MegaMenu.module.css";
 /**
  * Data the menu actually renders, resolved on the server.
  *
@@ -146,14 +147,14 @@ function Intro({
   onNavigate: () => void;
 }) {
   return (
-    <div className="mega-intro">
-      <p className="mega-eyebrow">{eyebrow}</p>
-      <p className="mega-title">{title}</p>
-      <p className="mega-desc">{desc}</p>
+    <div className={styles.megaIntro}>
+      <p className={styles.megaEyebrow}>{eyebrow}</p>
+      <p className={styles.megaTitle}>{title}</p>
+      <p className={styles.megaDesc}>{desc}</p>
       <Link
         href={href}
         onClick={onNavigate}
-        className="mega-cta"
+        className={styles.megaCta}
         style={{
           display: "inline-flex",
           alignItems: "center",
@@ -184,10 +185,10 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
       aria-label={`${open} submenu`}
       onMouseEnter={onEnterPanel}
       onMouseLeave={onLeavePanel}
-      className="mega-panel hidden md:block"
+      className={`${styles.megaPanel} hidden md:block`}
     >
-      <div className="mega-accent-bar" aria-hidden="true" />
-      <div className="container mega-inner">
+      <div className={styles.megaAccentBar} aria-hidden="true" />
+      <div className={`container ${styles.megaInner}`}>
         {open === "work" && (
           <>
             <Intro
@@ -198,7 +199,7 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
               href="/work"
               onNavigate={onNavigate}
             />
-            <div className="mega-cards-3">
+            <div className={styles.megaCards3}>
               {featured.map((p, i) => {
                 const hasCritical = p.hasCritical;
                 return (
@@ -206,7 +207,7 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
                     key={p.id}
                     href={`/work/${p.slug}`}
                     onClick={onNavigate}
-                    className="mega-card mega-rise"
+                    className={`${styles.megaCard} ${styles.megaRise}`}
                     style={{ animationDelay: `${i * 60}ms` }}
                   >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -217,24 +218,24 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
                       decoding="async"
                       style={{ width: "100%", aspectRatio: "16 / 9", objectFit: "cover", objectPosition: "top", display: "block", borderRadius: "8px", border: "1px solid var(--border)", marginBottom: "0.75rem" }}
                     />
-                    <span className="mega-card-top">
-                      <span className="mega-num">
+                    <span className={styles.megaCardTop}>
+                      <span className={styles.megaNum}>
                         {String(p.featuredOrder + 1).padStart(2, "0")}
                       </span>
                       {hasCritical && (
-                        <span className="mega-flag">
-                          <span className="mega-dot" aria-hidden="true" />
+                        <span className={styles.megaFlag}>
+                          <span className={styles.megaDot} aria-hidden="true" />
                           Critical find
                         </span>
                       )}
                     </span>
-                    <span className="mega-card-title" style={{ marginBottom: "0.625rem" }}>{p.title}</span>
-                    <span className="mega-meta">
+                    <span className={styles.megaCardTitle} style={{ marginBottom: "0.625rem" }}>{p.title}</span>
+                    <span className={styles.megaMeta}>
                       {p.industry} · {p.platform}
                     </span>
-                    <span className="mega-card-foot">
-                      <span className="mega-meta">View case study</span>
-                      <ArrowUpRight size={14} className="mega-arrow" aria-hidden="true" />
+                    <span className={styles.megaCardFoot}>
+                      <span className={styles.megaMeta}>View case study</span>
+                      <ArrowUpRight size={14} className={styles.megaArrow} aria-hidden="true" />
                     </span>
                   </Link>
                 );
@@ -253,7 +254,7 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
               href="/ecommerce-qa-testing"
               onNavigate={onNavigate}
             />
-            <div className="mega-rows-2">
+            <div className={styles.megaRows2}>
               {SERVICE_ROWS.map((row, i) => {
                 const Icon = row.icon;
                 return (
@@ -261,19 +262,19 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
                     key={row.href}
                     href={row.href}
                     onClick={onNavigate}
-                    className="mega-row mega-rise"
+                    className={`${styles.megaRow} ${styles.megaRise}`}
                     style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "0.875rem", animationDelay: `${i * 40}ms` }}
                   >
-                    <span className="mega-row-icon" aria-hidden="true" style={{ width: "32px", height: "32px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-sm)", backgroundColor: "var(--accent-muted)", border: "1px solid var(--accent)", color: "var(--text-primary)", alignSelf: "flex-start", marginTop: "0.125rem" }}>
+                    <span className={styles.megaRowIcon} aria-hidden="true" style={{ width: "32px", height: "32px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-sm)", backgroundColor: "var(--accent-muted)", border: "1px solid var(--accent)", color: "var(--text-primary)", alignSelf: "flex-start", marginTop: "0.125rem" }}>
                       <Icon size={16} strokeWidth={2} />
                     </span>
-                    <span className="mega-row-body" style={{ display: "flex", flexDirection: "column", gap: "0.25rem", minWidth: 0, flex: "0 1 auto" }}>
-                      <span className="mega-row-head">
-                        <span className="mega-card-title">{row.label}</span>
+                    <span className={styles.megaRowBody} style={{ display: "flex", flexDirection: "column", gap: "0.25rem", minWidth: 0, flex: "0 1 auto" }}>
+                      <span className={styles.megaRowHead}>
+                        <span className={styles.megaCardTitle}>{row.label}</span>
                       </span>
-                      <span className="mega-desc-sm">{row.desc}</span>
+                      <span className={styles.megaDescSm}>{row.desc}</span>
                     </span>
-                    <span aria-hidden="true" className="mega-arrow" style={{ alignSelf: "center", marginLeft: "0.25rem", flexShrink: 0, position: "static", opacity: 1, transform: "none" }}>
+                    <span aria-hidden="true" className={styles.megaArrow} style={{ alignSelf: "center", marginLeft: "0.25rem", flexShrink: 0, position: "static", opacity: 1, transform: "none" }}>
                       <ArrowUpRight size={13} strokeWidth={2} />
                     </span>
                   </Link>
@@ -293,7 +294,7 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
               href="/#expertise"
               onNavigate={onNavigate}
             />
-            <div className="mega-rows-2">
+            <div className={styles.megaRows2}>
               {EXPERTISE_ROWS.map((row, i) => {
                 const Icon = row.icon;
                 return (
@@ -301,20 +302,20 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
                     key={row.label}
                     href="/#expertise"
                     onClick={onNavigate}
-                    className="mega-row mega-rise"
+                    className={`${styles.megaRow} ${styles.megaRise}`}
                     style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "0.875rem", animationDelay: `${i * 60}ms` }}
                   >
-                    <span className="mega-row-icon" aria-hidden="true" style={{ width: "32px", height: "32px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-sm)", backgroundColor: "var(--accent-muted)", border: "1px solid var(--accent)", color: "var(--text-primary)", alignSelf: "flex-start", marginTop: "0.125rem" }}>
+                    <span className={styles.megaRowIcon} aria-hidden="true" style={{ width: "32px", height: "32px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-sm)", backgroundColor: "var(--accent-muted)", border: "1px solid var(--accent)", color: "var(--text-primary)", alignSelf: "flex-start", marginTop: "0.125rem" }}>
                       <Icon size={16} strokeWidth={2} />
                     </span>
-                    <span className="mega-row-body" style={{ display: "flex", flexDirection: "column", gap: "0.25rem", minWidth: 0, flex: "0 1 auto" }}>
-                      <span className="mega-row-head">
-                        <span className="mega-card-title">{row.label}</span>
+                    <span className={styles.megaRowBody} style={{ display: "flex", flexDirection: "column", gap: "0.25rem", minWidth: 0, flex: "0 1 auto" }}>
+                      <span className={styles.megaRowHead}>
+                        <span className={styles.megaCardTitle}>{row.label}</span>
                       </span>
-                      <span className="mega-desc-sm">{row.desc}</span>
-                      <span className="mega-meta">{row.samples}</span>
+                      <span className={styles.megaDescSm}>{row.desc}</span>
+                      <span className={styles.megaMeta}>{row.samples}</span>
                     </span>
-                    <span aria-hidden="true" className="mega-arrow" style={{ alignSelf: "center", marginLeft: "0.25rem", flexShrink: 0, position: "static", opacity: 1, transform: "none" }}>
+                    <span aria-hidden="true" className={styles.megaArrow} style={{ alignSelf: "center", marginLeft: "0.25rem", flexShrink: 0, position: "static", opacity: 1, transform: "none" }}>
                       <ArrowUpRight size={13} strokeWidth={2} />
                     </span>
                   </Link>
@@ -334,15 +335,15 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
               href="/about"
               onNavigate={onNavigate}
             />
-            <div className="mega-stats">
+            <div className={styles.megaStats}>
               {ABOUT_STATS.map((s, i) => (
                 <div
                   key={s.label}
-                  className="mega-stat mega-rise"
+                  className={`${styles.megaStat} ${styles.megaRise}`}
                   style={{ animationDelay: `${i * 60}ms` }}
                 >
-                  <span className="mega-stat-value">{s.value}</span>
-                  <span className="mega-meta">{s.label}</span>
+                  <span className={styles.megaStatValue}>{s.value}</span>
+                  <span className={styles.megaMeta}>{s.label}</span>
                 </div>
               ))}
             </div>
@@ -359,7 +360,7 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
               href="/#process"
               onNavigate={onNavigate}
             />
-            <div className="mega-steps">
+            <div className={styles.megaSteps}>
               {PROCESS_STEPS.map((step, i) => {
                 const Icon = step.icon;
                 return (
@@ -367,18 +368,18 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
                     key={step.num}
                     href="/#process"
                     onClick={onNavigate}
-                    className="mega-step mega-rise"
+                    className={`${styles.megaStep} ${styles.megaRise}`}
                     style={{ display: "flex", flexDirection: "row", alignItems: "center", gap: "1rem", padding: "0.625rem 0.875rem", animationDelay: `${i * 45}ms` }}
                   >
-                    <span className="mega-step-icon" aria-hidden="true" style={{ width: "28px", height: "28px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-sm)", backgroundColor: "var(--accent-muted)", border: "1px solid var(--accent)", color: "var(--text-primary)" }}>
+                    <span className={styles.megaStepIcon} aria-hidden="true" style={{ width: "28px", height: "28px", flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: "var(--radius-sm)", backgroundColor: "var(--accent-muted)", border: "1px solid var(--accent)", color: "var(--text-primary)" }}>
                       <Icon size={14} strokeWidth={2} />
                     </span>
-                    <span className="mega-step-body" style={{ display: "flex", flexDirection: "column", gap: "0.25rem", minWidth: 0, flex: 1 }}>
-                      <span className="mega-step-head">
-                        <span className="mega-num">{step.num}</span>
-                        <span className="mega-card-title">{step.label}</span>
+                    <span className={styles.megaStepBody} style={{ display: "flex", flexDirection: "column", gap: "0.25rem", minWidth: 0, flex: 1 }}>
+                      <span className={styles.megaStepHead}>
+                        <span className={styles.megaNum}>{step.num}</span>
+                        <span className={styles.megaCardTitle}>{step.label}</span>
                       </span>
-                      <span className="mega-desc-sm">{step.headline}</span>
+                      <span className={styles.megaDescSm}>{step.headline}</span>
                     </span>
                   </Link>
                 );
@@ -397,13 +398,13 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
               href="/blogs"
               onNavigate={onNavigate}
             />
-            <div className="mega-cards-3">
+            <div className={styles.megaCards3}>
               {latestPosts.map((post, i) => (
                 <Link
                   key={post.slug}
                   href={`/blogs/${post.slug}`}
                   onClick={onNavigate}
-                  className="mega-card mega-rise"
+                  className={`${styles.megaCard} ${styles.megaRise}`}
                   style={{ animationDelay: `${i * 60}ms` }}
                 >
                   {post.heroImage ? (
@@ -412,21 +413,21 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
                   ) : (
                     <span aria-hidden="true" style={{ width: "100%", aspectRatio: "16 / 9", display: "block", borderRadius: "8px", border: "1px solid var(--border)", backgroundColor: "var(--accent-muted)", marginBottom: "0.75rem" }} />
                   )}
-                  <span className="mega-card-top">
-                    <span className="mega-meta">{post.category}</span>
+                  <span className={styles.megaCardTop}>
+                    <span className={styles.megaMeta}>{post.category}</span>
                     {post.articleType === "case-study" && (
-                      <span className="mega-flag">
+                      <span className={styles.megaFlag}>
                         <TrendingUp size={11} strokeWidth={2.5} aria-hidden="true" />
                         From the field
                       </span>
                     )}
                   </span>
-                  <span className="mega-card-title mega-clamp">{post.title}</span>
-                  <span className="mega-card-foot">
-                    <span className="mega-meta">
+                  <span className={`${styles.megaCardTitle} ${styles.megaClamp}`}>{post.title}</span>
+                  <span className={styles.megaCardFoot}>
+                    <span className={styles.megaMeta}>
                       {formatDate(post.publishedAt)} · {post.readingTime} min read
                     </span>
-                    <ArrowUpRight size={14} className="mega-arrow" aria-hidden="true" />
+                    <ArrowUpRight size={14} className={styles.megaArrow} aria-hidden="true" />
                   </span>
                 </Link>
               ))}
@@ -434,300 +435,6 @@ export function MegaMenu({ open, data, onEnterPanel, onLeavePanel, onNavigate }:
           </>
         )}
       </div>
-
-      <style jsx>{`
-        .mega-panel {
-          position: absolute;
-          top: 100%;
-          left: 0;
-          right: 0;
-          background-color: var(--bg-surface);
-          border-bottom: 1px solid var(--border);
-          box-shadow: var(--shadow-lg);
-          animation: mega-in 260ms cubic-bezier(0.22, 0.61, 0.36, 1);
-        }
-        .mega-accent-bar {
-          height: 2px;
-          background: linear-gradient(90deg, var(--accent) 0%, var(--accent) 22%, transparent 70%);
-        }
-        .mega-inner {
-          display: grid;
-          grid-template-columns: 270px 1fr;
-          gap: 2.5rem;
-          padding-top: 2rem;
-          padding-bottom: 2.5rem;
-        }
-        .mega-intro {
-          display: flex;
-          flex-direction: column;
-          align-items: flex-start;
-          justify-content: center;
-        }
-        .mega-eyebrow {
-          font-family: var(--font-mono);
-          font-size: 0.625rem;
-          font-weight: 700;
-          letter-spacing: 0.14em;
-          text-transform: uppercase;
-          color: #000;
-          background-color: var(--accent);
-          padding: 0.25rem 0.625rem;
-          border-radius: var(--radius-sm);
-          margin-bottom: 1rem;
-        }
-        .mega-title {
-          font-size: 1.375rem;
-          font-weight: 700;
-          letter-spacing: -0.02em;
-          line-height: 1.25;
-          color: var(--text-primary);
-          margin-bottom: 0.625rem;
-        }
-        .mega-desc {
-          font-size: 0.875rem;
-          line-height: 1.65;
-          color: var(--text-secondary);
-          margin-bottom: 1.25rem;
-        }
-        .mega-desc-sm {
-          font-size: 0.8125rem;
-          line-height: 1.55;
-          color: var(--text-secondary);
-        }
-        .mega-cta {
-          border-bottom: 1px solid var(--border-strong);
-          padding-bottom: 0.25rem;
-          transition: color 150ms ease, border-color 150ms ease;
-        }
-        .mega-cta:hover {
-          color: var(--accent);
-          border-color: var(--accent);
-        }
-        .mega-cards-3 {
-          display: grid;
-          grid-template-columns: repeat(3, 1fr);
-          gap: 0.875rem;
-          align-content: center;
-        }
-        .mega-rows-2 {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 0.875rem;
-          align-content: center;
-        }
-        .mega-stats {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 0.875rem;
-          align-content: center;
-        }
-        .mega-steps {
-          display: grid;
-          grid-template-columns: 1fr 1fr;
-          gap: 0.875rem 2.25rem;
-          align-content: center;
-        }
-        .mega-card,
-        .mega-row,
-        .mega-step {
-          display: flex;
-          flex-direction: column;
-          gap: 0.5rem;
-          padding: 1rem 1.125rem;
-          border: 1px solid var(--border);
-          border-radius: var(--radius-sm);
-          background-color: var(--bg-primary);
-          transition: border-color 180ms ease, transform 180ms ease, box-shadow 180ms ease;
-        }
-        .mega-row {
-          display: flex !important;
-          flex-direction: row !important;
-          align-items: center;
-          gap: 0.875rem;
-        }
-        .mega-step {
-          display: flex !important;
-          flex-direction: row !important;
-          align-items: center;
-          gap: 1rem;
-          padding: 0.625rem 0.875rem;
-        }
-        .mega-step-icon {
-          width: 28px;
-          height: 28px;
-          flex-shrink: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: var(--radius-sm);
-          background-color: var(--accent-muted);
-          border: 1px solid var(--accent);
-          color: var(--text-primary);
-        }
-        .mega-step-head {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-        }
-        a.mega-card:hover,
-        a.mega-row:hover,
-        a.mega-step:hover {
-          border-color: var(--accent);
-          transform: translateY(-2px);
-          box-shadow: var(--shadow-sm);
-        }
-        .mega-row-icon {
-          width: 32px;
-          height: 32px;
-          flex-shrink: 0;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          border-radius: var(--radius-sm);
-          background-color: var(--accent-muted);
-          border: 1px solid var(--accent);
-          color: var(--text-primary);
-        }
-        .mega-row-body {
-          display: flex;
-          flex-direction: column;
-          gap: 0.25rem;
-          min-width: 0;
-        }
-        .mega-row-head {
-          display: flex;
-          align-items: center;
-          justify-content: flex-start;
-          gap: 0.5rem;
-        }
-        .mega-step-body {
-          display: flex;
-          flex-direction: column;
-          gap: 0.25rem;
-          min-width: 0;
-        }
-        .mega-card-top {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
-        }
-        .mega-card-title {
-          font-size: 0.9375rem;
-          font-weight: 700;
-          line-height: 1.4;
-          color: var(--text-primary);
-        }
-        .mega-clamp {
-          display: -webkit-box;
-          -webkit-line-clamp: 2;
-          -webkit-box-orient: vertical;
-          overflow: hidden;
-        }
-        .mega-meta {
-          font-family: var(--font-mono);
-          font-size: 0.625rem;
-          letter-spacing: 0.06em;
-          text-transform: uppercase;
-          color: var(--text-tertiary);
-        }
-        .mega-num {
-          font-family: var(--font-mono);
-          font-size: 0.6875rem;
-          font-weight: 700;
-          letter-spacing: 0.1em;
-          color: #000;
-          background-color: var(--accent);
-          padding: 0.125rem 0.4375rem;
-          border-radius: 2px;
-        }
-        .mega-flag {
-          display: inline-flex;
-          align-items: center;
-          gap: 0.3125rem;
-          font-family: var(--font-mono);
-          font-size: 0.5625rem;
-          font-weight: 700;
-          letter-spacing: 0.08em;
-          text-transform: uppercase;
-          color: var(--critical);
-          white-space: nowrap;
-        }
-        .mega-dot {
-          width: 6px;
-          height: 6px;
-          border-radius: 50%;
-          background-color: var(--critical);
-          animation: pulse-dot 1.8s ease-in-out infinite;
-        }
-        .mega-card-foot {
-          display: flex;
-          align-items: center;
-          justify-content: space-between;
-          gap: 0.5rem;
-          margin-top: auto;
-          padding-top: 0.5rem;
-        }
-        .mega-arrow {
-          color: var(--accent);
-          opacity: 0;
-          transform: translate(-3px, 3px);
-          transition: opacity 180ms ease, transform 180ms ease;
-          flex-shrink: 0;
-        }
-        a:hover .mega-arrow {
-          opacity: 1;
-          transform: none;
-        }
-        .mega-stat {
-          padding: 1.125rem 1.25rem;
-          border: 1px solid var(--border);
-          border-radius: var(--radius-sm);
-          background-color: var(--bg-primary);
-          display: flex;
-          flex-direction: column;
-          gap: 0.375rem;
-        }
-        .mega-stat-value {
-          font-size: 1.75rem;
-          font-weight: 700;
-          letter-spacing: -0.03em;
-          color: var(--text-primary);
-          line-height: 1;
-        }
-        .mega-rise {
-          animation: mega-rise 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-        }
-        @keyframes mega-in {
-          from {
-            opacity: 0;
-            transform: translateY(-8px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        @keyframes mega-rise {
-          from {
-            opacity: 0;
-            transform: translateY(10px);
-          }
-          to {
-            opacity: 1;
-            transform: translateY(0);
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .mega-panel,
-          .mega-rise {
-            animation: none;
-          }
-          .mega-dot {
-            animation: none;
-          }
-        }
-      `}</style>
     </div>
   );
 }

@@ -1,0 +1,13 @@
+/* Showreel grid. Converted from a <style jsx> block that never shipped. */
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr !important;
+  }
+}
+
+/* On very narrow screens keep only the pulsing dot, not the label */
+@media (max-width: 480px) {
+  .liveText {
+    display: none;
+  }
+}

@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useRef, useState } from "react";
+import styles from "./ShowreelSection.module.css";
 
 const VIDEO_MP4 = "/videos/above-the-fold.mp4";
 const VIDEO_WEBM = "/videos/above-the-fold.webm";
@@ -85,7 +86,7 @@ export function ShowreelSection() {
             gap: "clamp(2rem, 4vw, 3rem)",
             alignItems: "center",
           }}
-          className="showreel-grid"
+          className={styles.grid}
         >
           {/* Copy */}
           <div>
@@ -260,7 +261,7 @@ export function ShowreelSection() {
                       animation: "pulse-dot 1.6s ease-in-out infinite",
                     }}
                   />
-                  <span className="showreel-live-text">Live audit</span>
+                  <span className={styles.liveText}>Live audit</span>
                 </span>
               </div>
 
@@ -443,20 +444,6 @@ export function ShowreelSection() {
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @media (max-width: 900px) {
-          .showreel-grid {
-            grid-template-columns: 1fr !important;
-          }
-        }
-        /* On very narrow screens keep only the pulsing dot, not the label */
-        @media (max-width: 480px) {
-          .showreel-live-text {
-            display: none;
-          }
-        }
-      `}</style>
     </section>
   );
 }

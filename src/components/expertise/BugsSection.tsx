@@ -13,6 +13,7 @@ import {
   Plus,
 } from "lucide-react";
 import { Reveal } from "@/components/motion/Reveal";
+import styles from "./BugsSection.module.css";
 
 const BUGS = [
   {
@@ -85,7 +86,7 @@ export function BugsSection() {
             gap: "clamp(2rem, 4vw, 3.5rem)",
             alignItems: "start",
           }}
-          className="bugs-grid"
+          className={styles.grid}
         >
           {/* Left — sticky intro */}
           <div
@@ -93,7 +94,7 @@ export function BugsSection() {
               position: "sticky",
               top: "calc(var(--nav-height) + 2rem)",
             }}
-            className="bugs-intro"
+            className={styles.intro}
           >
             <Reveal>
               <p className="eyebrow" style={{ marginBottom: "0.75rem" }}>
@@ -362,18 +363,6 @@ export function BugsSection() {
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @media (max-width: 900px) {
-          .bugs-grid {
-            grid-template-columns: 1fr !important;
-            gap: 3rem !important;
-          }
-          .bugs-intro {
-            position: static !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

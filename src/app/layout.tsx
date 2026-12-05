@@ -190,6 +190,7 @@ export default function RootLayout({
         <meta name="theme-color" content="#F5F3ED" />
         {/* VOID//FLUX brand mark — custom AR vector emblem, favicon + iOS home-screen icon */}
         <link rel="icon" type="image/svg+xml" href="/logo/void-flux-ar.svg" />
+        <link rel="preconnect" href="https://raw.githubusercontent.com" />
         <link rel="icon" href="/favicon.ico" sizes="any" />
         <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
         <link rel="preconnect" href="https://fonts.googleapis.com" />

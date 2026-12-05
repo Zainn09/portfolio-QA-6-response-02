@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { InspectionAnimation } from "./InspectionAnimation";
+import styles from "./Hero.module.css";
 
 export function Hero() {
   return (
@@ -40,10 +41,10 @@ export function Hero() {
             gap: "3.5rem",
             alignItems: "center",
           }}
-          className="hero-grid"
+          className={styles.grid}
         >
           {/* Left: Copy — stays first in the DOM and first visually on mobile */}
-          <div className="hero-copy" style={{ maxWidth: "600px", minWidth: 0 }}>
+          <div className={styles.copy} style={{ maxWidth: "600px", minWidth: 0 }}>
             <div
               className="eyebrow"
               style={{
@@ -256,34 +257,11 @@ export function Hero() {
           </div>
 
           {/* Right: Inspection Animation */}
-          <div className="hero-animation">
+          <div className={styles.animation}>
             <InspectionAnimation />
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @media (max-width: 900px) {
-          .hero-grid {
-            grid-template-columns: 1fr !important;
-            gap: 2.5rem !important;
-          }
-          /* Text content comes first above the fold on mobile */
-          .hero-copy {
-            order: 0;
-          }
-          .hero-animation {
-            order: 1;
-          }
-        }
-        @media (max-width: 600px) {
-          .hero-animation {
-            /* Keep the visual from forcing horizontal scroll on small phones */
-            max-width: 100%;
-            overflow: hidden;
-          }
-        }
-      `}</style>
     </section>
   );
 }

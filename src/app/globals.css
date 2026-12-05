@@ -1101,3 +1101,21 @@ summary:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
   color: var(--text-tertiary);
   text-align: center;
 }
+
+/* Used from inline styles (spinners), so it lives in the global sheet —
+   CSS-module keyframes are renamed and would not resolve. */
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Animation names referenced from inline styles (CSS-module keyframes are
+   renamed per module, so these must live in the global sheet). */
+@keyframes expertise-cycle {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+@keyframes journey-num-tick {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}

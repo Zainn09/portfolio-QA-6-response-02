@@ -48,16 +48,13 @@ export default function HomePage() {
       */}
       <link rel="canonical" href={SITE_HOME} />
       {/*
-        Preload the ten "10 Stores" captures while the HTML streams. On a
-        reload the browser briefly restores the previous scroll position
-        (before ScrollToTopOnLoad snaps to the top), so without this the
-        pinned section paints with an empty frame and the captures pop in
-        — the first-reload flash. Preloading means the images are already
-        in the cache by the time the frame is ever visible.
+        The ten "10 Stores" captures are deliberately NOT preloaded here.
+        Ten high-priority image fetches in the head competed with the hero
+        poster (the LCP element) on every visit. The section's own CSS now
+        gates each slide on both active and loaded, and a branded
+        placeholder covers the wait, so nothing pops in — the captures
+        load as the section approaches instead of blocking first paint.
       */}
-      {featuredProjects.map((p) => (
-        <link key={`preload-${p.id}`} rel="preload" as="image" href={p.heroImage} />
-      ))}
       <ScrollToTopOnLoad />
       <Toaster
         position="bottom-right"
