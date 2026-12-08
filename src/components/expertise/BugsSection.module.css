@@ -1,0 +1,9 @@
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr !important;
+    gap: 3rem !important;
+  }
+  .intro {
+    position: static !important;
+  }
+}

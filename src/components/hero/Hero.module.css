@@ -1,0 +1,23 @@
+/* Hero layout. Converted from a <style jsx> block that never shipped its
+   CSS in this build. */
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: 1fr !important;
+    gap: 2.5rem !important;
+  }
+  /* Text content comes first above the fold on mobile */
+  .copy {
+    order: 0;
+  }
+  .animation {
+    order: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .animation {
+    /* Keep the visual from forcing horizontal scroll on small phones */
+    max-width: 100%;
+    overflow: hidden;
+  }
+}

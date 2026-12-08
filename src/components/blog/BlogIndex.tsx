@@ -2,32 +2,18 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import type { ArticleStub } from "@/data/articles";
 import { ARTICLE_CATEGORIES } from "@/data/articles";
+import { categorySlug } from "@/components/blog/categories";
 
 export const PAGE_SIZE = 12;
 
 export const fmtDate = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
 
-const TYPE_STYLE: Record<string, { bg: string; color: string }> = {
-  insight: { bg: "var(--accent)", color: "#000" },
-  guide: { bg: "var(--text-primary)", color: "var(--bg-primary)" },
-  "case-study": { bg: "var(--critical)", color: "#fff" },
-};
-const typeLabel = (t: string) => (t === "insight" ? "Insight" : t === "guide" ? "Practical Guide" : "Case Story");
-
 export function IndexCard({ a }: { a: ArticleStub }) {
-  const ts = TYPE_STYLE[a.articleType] ?? TYPE_STYLE.insight;
   return (
     <Link href={`/blogs/${a.slug}`} className="article-card" style={{ display: "flex", flexDirection: "column", border: "1px solid var(--border)", borderRadius: "var(--radius-md)", overflow: "hidden", backgroundColor: "var(--bg-surface)", transition: "border-color 180ms ease" }}>
-      {a.heroImage ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={a.heroImage} alt={a.heroAlt} loading="lazy" decoding="async" style={{ width: "100%", aspectRatio: "16/9", objectFit: "cover", objectPosition: "top", display: "block" }} />
-      ) : (
-        <div aria-hidden="true" style={{ width: "100%", aspectRatio: "16/9", backgroundColor: "var(--accent-muted)", display: "flex", alignItems: "center", justifyContent: "center", fontSize: "1.5rem", fontWeight: 800, color: "var(--accent)" }}>QA</div>
-      )}
-      <div style={{ padding: "1.25rem", display: "flex", flexDirection: "column", gap: "0.625rem", flex: 1 }}>
+      <div style={{ padding: "1.5rem 1.25rem 1.25rem", display: "flex", flexDirection: "column", gap: "0.625rem", flex: 1 }}>
         <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", flexWrap: "wrap" }}>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5rem", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, backgroundColor: ts.bg, color: ts.color, padding: "0.1875rem 0.5rem", borderRadius: "3px" }}>{typeLabel(a.articleType)}</span>
           <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5625rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-tertiary)" }}>{a.category}</span>
         </div>
         <h2 style={{ fontSize: "1.0625rem", fontWeight: 700, lineHeight: 1.4, color: "var(--text-primary)", margin: 0 }}>{a.title}</h2>
@@ -41,30 +27,12 @@ export function IndexCard({ a }: { a: ArticleStub }) {
   );
 }
 
-export function FeaturedCard({ a }: { a: ArticleStub }) {
-  const ts = TYPE_STYLE[a.articleType] ?? TYPE_STYLE.insight;
-  return (
-    <Link href={`/blogs/${a.slug}`} className="article-card" style={{ display: "grid", gridTemplateColumns: "1fr", border: "1px solid var(--border)", borderRadius: "var(--radius-lg)", overflow: "hidden", backgroundColor: "var(--bg-surface)" }}>
-      {a.heroImage && (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={a.heroImage} alt={a.heroAlt} decoding="async" style={{ width: "100%", height: "100%", minHeight: "260px", objectFit: "cover", objectPosition: "top", display: "block" }} />
-      )}
-      <div style={{ padding: "2rem", display: "flex", flexDirection: "column", gap: "0.75rem", justifyContent: "center" }}>
-        <div style={{ display: "flex", alignItems: "center", gap: "0.625rem", flexWrap: "wrap" }}>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5625rem", letterSpacing: "0.12em", textTransform: "uppercase", fontWeight: 700, backgroundColor: "var(--accent)", color: "#000", padding: "0.25rem 0.625rem", borderRadius: "var(--radius-sm)" }}>Featured</span>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5rem", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, backgroundColor: ts.bg, color: ts.color, padding: "0.1875rem 0.5rem", borderRadius: "3px" }}>{typeLabel(a.articleType)}</span>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: "0.5625rem", letterSpacing: "0.08em", textTransform: "uppercase", color: "var(--text-tertiary)" }}>{a.category}</span>
-        </div>
-        <h2 style={{ fontSize: "clamp(1.375rem, 2.5vw, 1.875rem)", fontWeight: 800, letterSpacing: "-0.02em", lineHeight: 1.2, color: "var(--text-primary)", margin: 0 }}>{a.title}</h2>
-        <p style={{ fontSize: "1rem", lineHeight: 1.7, color: "var(--text-secondary)", margin: 0, display: "-webkit-box", WebkitLineClamp: 3, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{a.excerpt}</p>
-        <span className="read-btn" style={{ fontFamily: "var(--font-mono)", fontSize: "0.625rem", letterSpacing: "0.1em", textTransform: "uppercase", fontWeight: 700, color: "var(--accent)", border: "1px solid var(--accent)", borderRadius: "9999px", padding: "0.375rem 0.875rem", alignSelf: "flex-start" }}>Read the article →</span>
-      </div>
-    </Link>
-  );
-}
-
 export function CategoryChips({ active, q }: { active?: string; q?: string }) {
   const mkHref = (c?: string) => {
+    // Category-only views link to the clean /blogs/category/<slug> path —
+    // the single crawlable URL style for a category (?category= canonicals
+    // there, so indexed legacy URLs resolve to the same hub).
+    if (c && !q) return `/blogs/category/${categorySlug(c)}`;
     const p = new URLSearchParams();
     if (c) p.set("category", c);
     if (q) p.set("q", q);

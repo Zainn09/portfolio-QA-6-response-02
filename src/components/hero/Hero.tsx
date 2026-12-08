@@ -3,6 +3,7 @@
 import React from "react";
 import Link from "next/link";
 import { InspectionAnimation } from "./InspectionAnimation";
+import styles from "./Hero.module.css";
 
 export function Hero() {
   return (
@@ -40,10 +41,10 @@ export function Hero() {
             gap: "3.5rem",
             alignItems: "center",
           }}
-          className="hero-grid"
+          className={styles.grid}
         >
           {/* Left: Copy — stays first in the DOM and first visually on mobile */}
-          <div className="hero-copy" style={{ maxWidth: "600px", minWidth: 0 }}>
+          <div className={styles.copy} style={{ maxWidth: "600px", minWidth: 0 }}>
             <div
               className="eyebrow"
               style={{
@@ -51,7 +52,6 @@ export function Hero() {
                 alignItems: "center",
                 gap: "0.75rem",
                 marginBottom: "1.25rem",
-                animation: "fade-up 0.6s ease forwards",
               }}
             >
               <div
@@ -69,7 +69,6 @@ export function Hero() {
             <h1
               style={{
                 marginBottom: "1.25rem",
-                animation: "fade-up 0.6s 0.1s ease both",
                 color: "var(--text-primary)",
               }}
             >
@@ -92,7 +91,6 @@ export function Hero() {
                 fontSize: "clamp(1rem, 1.5vw, 1.2rem)",
                 color: "var(--text-secondary)",
                 marginBottom: "0.75rem",
-                animation: "fade-up 0.6s 0.2s ease both",
                 maxWidth: "500px",
               }}
             >
@@ -104,7 +102,6 @@ export function Hero() {
                 fontSize: "0.9375rem",
                 color: "var(--text-tertiary)",
                 marginBottom: "2rem",
-                animation: "fade-up 0.6s 0.25s ease both",
                 fontFamily: "var(--font-mono)",
                 letterSpacing: "0.02em",
               }}
@@ -117,7 +114,6 @@ export function Hero() {
                 display: "flex",
                 flexWrap: "wrap",
                 gap: "1rem",
-                animation: "fade-up 0.6s 0.35s ease both",
               }}
             >
               <Link
@@ -225,7 +221,6 @@ export function Hero() {
                 paddingTop: "1.5rem",
                 borderTop: "1px solid var(--border)",
                 flexWrap: "wrap",
-                animation: "fade-up 0.6s 0.4s ease both",
               }}
             >
               {[
@@ -262,39 +257,11 @@ export function Hero() {
           </div>
 
           {/* Right: Inspection Animation */}
-          <div
-            style={{
-              animation: "fade-in 0.8s 0.3s ease both",
-            }}
-            className="hero-animation"
-          >
+          <div className={styles.animation}>
             <InspectionAnimation />
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @media (max-width: 900px) {
-          .hero-grid {
-            grid-template-columns: 1fr !important;
-            gap: 2.5rem !important;
-          }
-          /* Text content comes first above the fold on mobile */
-          .hero-copy {
-            order: 0;
-          }
-          .hero-animation {
-            order: 1;
-          }
-        }
-        @media (max-width: 600px) {
-          .hero-animation {
-            /* Keep the visual from forcing horizontal scroll on small phones */
-            max-width: 100%;
-            overflow: hidden;
-          }
-        }
-      `}</style>
     </section>
   );
 }

@@ -1,0 +1,124 @@
+/* The pinned "10 Stores" track.
+   This used to be a <style jsx> block. Those blocks compiled to nothing in
+   this build, which left every capture slide unpositioned and visible at
+   once — the banner of store screenshots that appeared over the hero on
+   first load. Real CSS, loaded with the component, is deterministic. */
+
+.track {
+  position: relative;
+  background-color: var(--bg-secondary);
+  border-bottom: 1px solid var(--border);
+  outline: none;
+}
+
+/* Pinned below the navbar so the top divider is never hidden behind it */
+.stage {
+  position: sticky;
+  top: var(--nav-height);
+  height: calc(100vh - var(--nav-height));
+  height: calc(100svh - var(--nav-height));
+  display: flex;
+  align-items: center;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  background-color: var(--bg-secondary);
+  border-top: 1px solid var(--border);
+}
+
+/* Fixed visual frame: slides crossfade inside, the box never moves */
+.visualBox {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background-color: var(--bg-surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+  overflow: hidden;
+  margin-bottom: 1.25rem;
+}
+
+/* Every slide is hidden until it is BOTH active and loaded. Without this
+   rule the ten captures stack on top of each other — the original bug. */
+.slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transform: scale(1.02);
+  visibility: hidden;
+  transition:
+    opacity 500ms ease,
+    transform 600ms ease,
+    visibility 0s linear 500ms;
+  pointer-events: none;
+}
+
+/* A slide is visible only when it is active AND its capture has finished
+   loading — so the image can never pop into a frame the user is already
+   looking at. Its first appearance is always the 500ms fade. */
+.slide[data-active="true"][data-loaded="true"] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 500ms ease,
+    transform 600ms ease,
+    visibility 0s;
+  pointer-events: auto;
+}
+
+/* Details stack: height = tallest panel, so the column never jumps */
+.detailsStack {
+  display: grid;
+}
+
+.detailsSlide {
+  grid-area: 1 / 1;
+  opacity: 0;
+  transform: translateY(14px);
+  visibility: hidden;
+  transition:
+    opacity 450ms ease,
+    transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    visibility 0s linear 450ms;
+  pointer-events: none;
+}
+
+.detailsSlide[data-active="true"] {
+  opacity: 1;
+  transform: none;
+  visibility: visible;
+  transition:
+    opacity 450ms ease,
+    transform 450ms cubic-bezier(0.22, 0.61, 0.36, 1),
+    visibility 0s;
+  pointer-events: auto;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slide,
+  .detailsSlide {
+    transition: none;
+    transform: none;
+  }
+}
+
+@media (max-width: 900px) {
+  .track {
+    height: auto !important;
+  }
+  .stage {
+    position: static !important;
+    height: auto !important;
+    display: block !important;
+    overflow: visible !important;
+    padding-top: clamp(3rem, 6vw, 4.5rem);
+    padding-bottom: clamp(3rem, 6vw, 4.5rem);
+  }
+}
+
+/* Two-column stage on desktop; the global sheet already stacks .featured-grid
+   below 900px, so only the mobile gap needs restating here for parity. */
+@media (max-width: 900px) {
+  .grid {
+    gap: 2rem !important;
+  }
+}

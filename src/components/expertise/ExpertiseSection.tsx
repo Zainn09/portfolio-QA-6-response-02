@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { useReducedMotion } from "framer-motion";
 import { Reveal } from "@/components/motion/Reveal";
+import styles from "./ExpertiseSection.module.css";
 
 const CYCLE_MS = 5000;
 
@@ -187,7 +188,7 @@ export function ExpertiseSection() {
         </div>
 
         {/* Panels — all stacked, active crossfades in with a card cascade */}
-        <div className="expertise-stack">
+        <div className={styles.expertiseStack}>
           {EXPERTISE_CATEGORIES.map((cat) => {
             const isActive = cat.id === activeCategory;
             return (
@@ -198,7 +199,7 @@ export function ExpertiseSection() {
                 aria-labelledby={`tab-${cat.id}`}
                 aria-hidden={!isActive}
                 data-active={isActive}
-                className="expertise-panel"
+                className={styles.expertisePanel}
               >
                 <div
                   style={{
@@ -214,7 +215,7 @@ export function ExpertiseSection() {
                         key={item.name}
                         onMouseEnter={() => setHoveredItem(item.name)}
                         onMouseLeave={() => setHoveredItem(null)}
-                        className="expertise-card"
+                        className={styles.expertiseCard}
                         style={{
                           padding: "1.25rem",
                           border: "1px solid",
@@ -272,37 +273,6 @@ export function ExpertiseSection() {
           })}
         </div>
       </div>
-
-      <style jsx>{`
-        .expertise-stack {
-          display: grid;
-        }
-        .expertise-panel {
-          grid-area: 1 / 1;
-          visibility: hidden;
-          opacity: 0;
-          transition: opacity 400ms ease, visibility 0s linear 400ms;
-        }
-        .expertise-panel[data-active="true"] {
-          visibility: visible;
-          opacity: 1;
-          transition: opacity 400ms ease, visibility 0s;
-        }
-        @keyframes expertise-cycle {
-          from {
-            transform: scaleX(0);
-          }
-          to {
-            transform: scaleX(1);
-          }
-        }
-        @media (prefers-reduced-motion: reduce) {
-          .expertise-panel,
-          .expertise-card {
-            transition: none !important;
-          }
-        }
-      `}</style>
     </section>
   );
 }

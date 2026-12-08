@@ -1,0 +1,38 @@
+.journeyNumTick {
+          display: inline-block;
+          animation: journey-num-tick 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
+        }
+        @media (max-width: 900px) {
+          .processGrid {
+            grid-template-columns: 1fr !important;
+            gap: 2rem !important;
+            min-width: 0;
+          }
+          .processRail {
+            position: static !important;
+            min-width: 0;
+            max-width: 100%;
+          }
+          .processNav {
+            flex-direction: row !important;
+            max-height: none !important;
+            overflow-x: auto !important;
+            overflow-y: hidden !important;
+            padding-bottom: 0.25rem;
+            /* Horizontal-only gesture handling: vertical swipes stay with the
+               page, so scrolling past this section no longer stalls. */
+            touch-action: pan-x;
+            -webkit-overflow-scrolling: touch;
+            overscroll-behavior-x: contain;
+            overscroll-behavior-y: auto;
+            scrollbar-width: none;
+          }
+          .processNav::-webkit-scrollbar {
+            display: none;
+          }
+          .processNav button {
+            width: auto !important;
+            flex-shrink: 0;
+            white-space: nowrap;
+          }
+        }

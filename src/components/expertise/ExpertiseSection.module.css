@@ -1,0 +1,20 @@
+.expertiseStack {
+          display: grid;
+        }
+        .expertisePanel {
+          grid-area: 1 / 1;
+          visibility: hidden;
+          opacity: 0;
+          transition: opacity 400ms ease, visibility 0s linear 400ms;
+        }
+        .expertisePanel[data-active="true"] {
+          visibility: visible;
+          opacity: 1;
+          transition: opacity 400ms ease, visibility 0s;
+        }
+@media (prefers-reduced-motion: reduce) {
+          .expertisePanel,
+          .expertiseCard {
+            transition: none !important;
+          }
+        }

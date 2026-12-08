@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import { Reveal } from "@/components/motion/Reveal";
+import styles from "./ProcessSection.module.css";
 
 const PROCESS_STEPS = [
   {
@@ -200,7 +201,7 @@ export function ProcessSection() {
             gap: "clamp(2rem, 4vw, 3.5rem)",
             alignItems: "start",
           }}
-          className="process-grid"
+          className={styles.processGrid}
         >
           {/* Sticky scroll tracker */}
           <div
@@ -208,7 +209,7 @@ export function ProcessSection() {
               position: "sticky",
               top: "calc(var(--nav-height) + 1.5rem)",
             }}
-            className="process-rail"
+            className={styles.processRail}
           >
             <div
               style={{
@@ -244,7 +245,7 @@ export function ProcessSection() {
                   key={activeStep}
                   aria-live="polite"
                   aria-label={`Current step ${current.num} of 07: ${current.label}`}
-                  className="journey-num-tick"
+                  className={`${styles.journeyNumTick}`}
                   style={{
                     fontFamily: "var(--font-mono)",
                     fontSize: "2.75rem",
@@ -270,7 +271,7 @@ export function ProcessSection() {
               </div>
               <p
                 key={`label-${activeStep}`}
-                className="journey-num-tick"
+                className={`${styles.journeyNumTick}`}
                 style={{
                   fontSize: "0.9375rem",
                   fontWeight: 700,
@@ -308,7 +309,7 @@ export function ProcessSection() {
                 ref={navRef}
                 role="tablist"
                 aria-label="Process steps"
-                className="process-nav no-scrollbar"
+                className={`${styles.processNav} no-scrollbar`}
                 style={{
                   display: "flex",
                   flexDirection: "column",
@@ -513,51 +514,6 @@ export function ProcessSection() {
           </div>
         </div>
       </div>
-
-      <style jsx>{`
-        @keyframes journey-num-tick {
-          from { opacity: 0; transform: translateY(10px); }
-          to { opacity: 1; transform: translateY(0); }
-        }
-        .journey-num-tick {
-          display: inline-block;
-          animation: journey-num-tick 380ms cubic-bezier(0.22, 0.61, 0.36, 1) both;
-        }
-        @media (max-width: 900px) {
-          .process-grid {
-            grid-template-columns: 1fr !important;
-            gap: 2rem !important;
-            min-width: 0;
-          }
-          .process-rail {
-            position: static !important;
-            min-width: 0;
-            max-width: 100%;
-          }
-          .process-nav {
-            flex-direction: row !important;
-            max-height: none !important;
-            overflow-x: auto !important;
-            overflow-y: hidden !important;
-            padding-bottom: 0.25rem;
-            /* Horizontal-only gesture handling: vertical swipes stay with the
-               page, so scrolling past this section no longer stalls. */
-            touch-action: pan-x;
-            -webkit-overflow-scrolling: touch;
-            overscroll-behavior-x: contain;
-            overscroll-behavior-y: auto;
-            scrollbar-width: none;
-          }
-          .process-nav::-webkit-scrollbar {
-            display: none;
-          }
-          .process-nav button {
-            width: auto !important;
-            flex-shrink: 0;
-            white-space: nowrap;
-          }
-        }
-      `}</style>
     </section>
   );
 }
