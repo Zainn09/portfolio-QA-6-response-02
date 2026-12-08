@@ -124,7 +124,7 @@ export default function NotFound() {
             {[
               { label: "Page", value: "Not Found", status: "failed" },
               { label: "Route", value: "Unresolved", status: "failed" },
-              { label: "Redirect", value: "Available", status: "verified" },
+              { label: "Return path", value: "Listed below", status: "verified" },
             ].map((item) => (
               <div
                 key={item.label}
@@ -154,7 +154,7 @@ export default function NotFound() {
 
         <div style={{ display: "flex", gap: "1rem", justifyContent: "center", flexWrap: "wrap" }}>
           <Link
-            href="/work"
+            href="/blogs"
             style={{
               backgroundColor: "var(--accent)",
               color: "#000",
@@ -165,7 +165,22 @@ export default function NotFound() {
               transition: "all var(--transition-fast)",
             }}
           >
-            Back to Work →
+            Browse all articles →
+          </Link>
+          <Link
+            href="/work"
+            style={{
+              backgroundColor: "transparent",
+              color: "var(--text-primary)",
+              fontWeight: 600,
+              fontSize: "0.9375rem",
+              padding: "0.875rem 1.75rem",
+              borderRadius: "var(--radius-sm)",
+              border: "1px solid var(--border-strong)",
+              transition: "all var(--transition-fast)",
+            }}
+          >
+            View case studies →
           </Link>
           <Link
             href="/"
